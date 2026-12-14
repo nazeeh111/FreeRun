@@ -57,9 +57,15 @@ lookup, leave the outcome unknown.
 
 ## Accounting and persistence
 
-An action costs one integer unit plus the declared tool cost if dispatched.
-Malformed requests and unsuccessful calls count. `run` commits the decision
+An action costs one integer unit. Dispatch reserves the declared tool cost
+and one verifier unit. Import and export reserve one unit for each distinct
+checker in the transitive closure before running any checker. Interrupted
+calls and unused portions of these reservations stay charged. Hash lookups
+and journal reads are included in the decision tariff. A send or lookup uses
+the action unit. Malformed requests and unsuccessful calls count. `run` commits the decision
 debit before the callback. With the line protocol `step` accounts at ingress.
+When driving from a previously emitted view, pass `expected_head=view["head"]`
+to `step` to reject a stale reply. The CLI does so automatically.
 Adapters must enforce their own token, monetary, time and process limits within
 the assigned tariff. The balance is a logical work limit. A job has one
 serialized SQLite admission order. A concurrent change discards an outstanding

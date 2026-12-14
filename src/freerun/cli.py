@@ -44,7 +44,7 @@ def main(argv=None):
                 task["instructions"],
                 task.get("inputs"),
                 budget=a.budget,
-                tools=tools(),
+                tools=tools() if "rows" in (task.get("inputs") or {}) else {},
                 mode="single" if a.single else "free",
             ).view()
         elif a.command == "drive":
@@ -61,7 +61,7 @@ def main(argv=None):
                     action = json.loads(line)
                 except (ValueError, RecursionError):
                     action = None
-                run.step(action)
+                run.step(action, expected_head=v["head"])
             return 0
         elif a.command == "replay":
             result = replay(a.path, a.branch, expected_head=a.head)

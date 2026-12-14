@@ -111,7 +111,7 @@ class Tests(unittest.TestCase):
         result = run.run(main, delegates={"reader": reader})
         self.assertEqual(result["bindings"]["sum"]["east"], 12)
         self.assertEqual(result["branches"]["child"]["note"], "ready")
-        self.assertEqual(result["remaining"], 25)
+        self.assertEqual(result["remaining"], 22)
 
     def test_source_and_contract(self):
         run = self.create()
@@ -150,7 +150,7 @@ class Tests(unittest.TestCase):
         self.assertIn("error", run.step({"op": "reuse", "id": aid, "as": "r"}))
         self.assertIn("error", run.step({"op": "call", "tool": "bad", "as": "r"}))
         self.assertNotIn("private error", json.dumps(replay(self.path)))
-        self.assertEqual(run.view()["remaining"], 27)
+        self.assertEqual(run.view()["remaining"], 24)
 
     def test_effect_crash_and_reconcile(self):
         sent = []
@@ -236,3 +236,111 @@ class Tests(unittest.TestCase):
             self.path, effects={"a": Effect("k", {"other": True}, print, print)}
         )
         self.assertIn("error", other.step({"op": "effect", "name": "a"}))
+
+    def test_stale_view(self):
+        r = self.create()
+        before = r.view()
+        r.update_input("extra", 2)
+        self.assertEqual(
+            r.step({"op": "finish", "answer": 1}, expected_head=before["head"]),
+            {"error": "stale observation"},
+        )
+        self.assertEqual(r.view()["status"], "open")
+
+    def test_prepaid_validation(self):
+        checks = []
+
+        def check(*args):
+            checks.append(1)
+            if len(checks) == 2:
+                raise KeyboardInterrupt
+            return True
+
+        t = {"constant": Tool("1", (), lambda *_: 1, check)}
+        r = self.create(tools=t, budget=5)
+        r.step({"op": "call", "tool": "constant", "as": "x"})
+        with self.assertRaises(KeyboardInterrupt):
+            r.step({"op": "finish", "take": ["x"]})
+        again = Session(self.path, tools=t)
+        self.assertEqual(again.view()["remaining"], 0)
+        self.assertEqual(again.view()["status"], "open")
+        self.assertEqual(replay(self.path)["events"][-1]["kind"], "validation")
+
+    def test_export_charges_graph_once(self):
+        r = self.create(budget=9)
+        r.step(CALC)
+        r.step({"op": "call", "tool": "overall", "uses": ["grouped"], "as": "sum"})
+        self.assertEqual(
+            r.step({"op": "finish", "take": ["sum", "grouped"]})["error"],
+            "validation exceeds budget",
+        )
+        self.assertEqual(r.view()["remaining"], 1)
+
+    def test_sibling_checkpoint(self):
+        run = self.create()
+        run.step({"op": "checkpoint", "name": "base"})
+        run.step({"op": "fork", "from": "base", "name": "first"})
+        run.step({"op": "context", "value": "initial notes"})
+        aid = run.step(CALC)["id"]
+        run.step({"op": "checkpoint", "name": "shared"})
+        run.step({"op": "fail"})
+        run.step({"op": "fork", "from": "shared", "name": "second"})
+        run.step({"op": "context", "value": "other notes"})
+        run.step({"op": "fail"})
+        data = replay(self.path, "second")
+        self.assertEqual(data["start"]["context"], "initial notes")
+        self.assertEqual(data["checkpoint"]["branch"], "first")
+        self.assertEqual(data["artifacts"][aid]["value"]["east"], 12)
+        self.assertEqual(data["branch"]["context"], "other notes")
+
+    def test_malformed_body(self):
+        r = self.create()
+        with sqlite3.connect(self.path) as db:
+            db.execute("UPDATE records SET body='[]' WHERE n=1")
+        with self.assertRaisesRegex(Corrupt, "bad body at 1"):
+            r.view()
+
+    def test_cli_no_demo_input(self):
+        import io
+        from contextlib import redirect_stdout
+        from unittest.mock import patch
+
+        from freerun.cli import main
+
+        task = self.path.with_suffix(".json")
+        task.write_text('{"instructions":"just answer"}')
+        with (
+            redirect_stdout(io.StringIO()),
+            patch("sys.stdin", io.StringIO('{"op":"finish","answer":"ok"}\n')),
+        ):
+            main(["start", str(self.path), str(task), "--single", "--budget", "1"])
+            main(["drive", str(self.path)])
+        self.assertEqual(Session(self.path).view()["final"]["answer"], "ok")
+
+    def test_cli_stale_selection(self):
+        import io
+        from contextlib import redirect_stdout
+        from unittest.mock import patch
+
+        from freerun.cli import main
+
+        r = self.create()
+        r.step(CALC)
+
+        class Reply:
+            sent = False
+
+            def readline(self):
+                if self.sent:
+                    return ""
+                self.sent = True
+                r.update_input("rows", [{"zone": "east", "count": 99}])
+                r.step(CALC)
+                return '{"op":"finish","answer":16,"take":["grouped"]}\n'
+
+        output = io.StringIO()
+        with redirect_stdout(output), patch("sys.stdin", Reply()):
+            main(["drive", str(self.path)])
+        self.assertEqual(r.view()["status"], "open")
+        self.assertEqual(r.view()["bindings"]["grouped"], {"east": 99})
+        self.assertEqual(r.view()["last"]["error"], "stale observation")

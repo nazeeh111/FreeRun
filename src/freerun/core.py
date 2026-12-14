@@ -154,29 +154,33 @@ class Session:
         """Check the entire dependency closure, including tool and verifier versions."""
         if cache is None:
             cache = {}
-        if aid in cache:
-            return cache[aid]
-        a = s["artifacts"].get(aid)
-        require(a and digest(a) == aid, "unknown or damaged artifact")
-        tool = self.tools.get(a["tool"])
-        require(
-            tool
-            and a["contract"] == tool.spec() == s["policy"]["tools"].get(a["tool"]),
-            "tool unavailable or contract changed",
-        )
-        src = {k: s["inputs"][k] for k in tool.sources}
-        require(
-            a["dependencies"] == {k: digest(v) for k, v in src.items()},
-            "dependency changed",
-        )
-        parents = {
-            k: self._resolve(s, ref, check=check, cache=cache)
-            for k, ref in a["parents"].items()
-        }
-        if check:
-            self._verify(tool, src, a["args"], parents, a["value"])
-        cache[aid] = a["value"]
-        return a["value"]
+        todo = [(aid, False)]
+        while todo:
+            ref, ready = todo.pop()
+            if ref in cache:
+                continue
+            a = s["artifacts"].get(ref)
+            require(a and digest(a) == ref, "unknown or damaged artifact")
+            if not ready:
+                todo.append((ref, True))
+                todo.extend((parent, False) for parent in a["parents"].values())
+                continue
+            tool = self.tools.get(a["tool"])
+            require(
+                tool
+                and a["contract"] == tool.spec() == s["policy"]["tools"].get(a["tool"]),
+                "tool unavailable or contract changed",
+            )
+            src = {k: s["inputs"][k] for k in tool.sources}
+            require(
+                a["dependencies"] == {k: digest(v) for k, v in src.items()},
+                "dependency changed",
+            )
+            if check:
+                parents = {k: cache[v] for k, v in a["parents"].items()}
+                self._verify(tool, src, a["args"], parents, a["value"])
+            cache[ref] = a["value"]
+        return cache[aid]
 
     @staticmethod
     def _verify(tool, src, args, parents, value):
@@ -309,7 +313,6 @@ class Session:
                 "next": b["parent"] if b["parent"] in other else next(iter(other), None)
             }
         elif op == "reuse":
-            self._resolve(s, q["id"], check=True)
             result = {"id": q["id"], "origins": list(s["origins"][q["id"]])}
         elif op == "finish":
             require(
@@ -322,9 +325,6 @@ class Session:
                 and all(name_ok(k) and k in b["bindings"] for k in keys),
                 "unknown result",
             )
-            cache = {}
-            for k in keys:
-                self._resolve(s, b["bindings"][k], check=True, cache=cache)
             result = {
                 "answer": q.get("answer"),
                 "artifacts": {k: b["bindings"][k] for k in keys},
@@ -359,11 +359,11 @@ class Session:
         }
         return {"id": digest(a), "artifact": a}
 
-    def step(self, request):
+    def step(self, request, *, expected_head=None):
         """Apply a JSON model decision. Invalid actions also spend a turn."""
-        return self._dispatch(request)
+        return self._dispatch(request, expected_head=expected_head)
 
-    def _dispatch(self, request, ticket=None):
+    def _dispatch(self, request, ticket=None, expected_head=None):
         work = None
         with self.log.open(write=True) as tx:
             s = tx.state
@@ -375,6 +375,10 @@ class Session:
                 return {"error": "task closed or budget exhausted"}
             q = None
             try:
+                require(
+                    expected_head is None or tx.head == expected_head,
+                    "stale observation",
+                )
                 q = copy_json(request)
                 op = self._validate(q, s)
                 if op == "call":
@@ -384,11 +388,49 @@ class Session:
                         "tool not granted",
                     )
                     require(
-                        s["spent"] + fee + tool.cost <= s["policy"]["budget"],
+                        s["spent"] + fee + tool.cost + 1 <= s["policy"]["budget"],
                         "tool exceeds budget",
                     )
-                    tx.add("dispatch", request=q, cost=fee + tool.cost)
+                    tx.add(
+                        "dispatch",
+                        request=q,
+                        result={"checks": 1, "tool_cost": tool.cost},
+                        cost=fee + tool.cost + 1,
+                    )
                     work = ("call", tx.head)
+                elif op == "reuse" or (op == "finish" and q.get("take")):
+                    if op == "reuse":
+                        refs = [q["id"]]
+                    else:
+                        keys = q["take"]
+                        bindings = s["branches"][s["active"]]["bindings"]
+                        require(
+                            type(keys) is list
+                            and all(name_ok(k) and k in bindings for k in keys),
+                            "unknown result",
+                        )
+                        require(
+                            all(
+                                e["status"] == "confirmed"
+                                for e in s["effects"].values()
+                            ),
+                            "unresolved external action",
+                        )
+                        refs = [bindings[k] for k in keys]
+                    closure = {}
+                    for ref in refs:
+                        self._resolve(s, ref, cache=closure)
+                    require(
+                        s["spent"] + fee + len(closure) <= s["policy"]["budget"],
+                        "validation exceeds budget",
+                    )
+                    tx.add(
+                        "validation",
+                        request=q,
+                        result={"checks": len(closure)},
+                        cost=fee + len(closure),
+                    )
+                    work = ("validation", tx.head, refs)
                 elif op in ("effect", "reconcile"):
                     name = q["name"]
                     adapter = self.effects.get(name)
@@ -416,6 +458,26 @@ class Session:
                 tx.add("rejected", request=q, result={"error": str(e)}, cost=fee)
                 return {"error": str(e)}
         # The intent/debit is durable before any dispatch, including a failing call.
+        if work[0] == "validation":
+            cache = {}
+            error = None
+            try:
+                for ref in work[2]:
+                    self._resolve(s, ref, check=True, cache=cache)
+            except Invalid as e:
+                error = str(e)
+            with self.log.open(write=True) as tx:
+                if tx.head != work[1]:
+                    error = "state changed during validation"
+                if error:
+                    tx.add(
+                        "rejected",
+                        request=q,
+                        result={"error": error},
+                        branch=s["active"],
+                    )
+                    return {"error": error}
+                return self._apply(tx, q, op, 0)
         if work[0] == "call":
             try:
                 result = self._compute(s, q)

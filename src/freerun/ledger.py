@@ -115,17 +115,23 @@ class Transaction:
         for n, raw, sha in db.execute("SELECT n, body, sha FROM records ORDER BY n"):
             try:
                 event = json.loads(raw)
-            except (TypeError, ValueError) as e:
+                if type(event) is not dict:
+                    raise ValueError("expected an event object")
+                if encode(event) != raw:
+                    raise ValueError("noncanonical event body")
+            except (TypeError, ValueError, RecursionError) as e:
                 raise Corrupt(f"bad body at {n}") from e
             if (
                 n != self.n + 1
                 or event.get("n") != n
                 or event.get("prev") != self.head
                 or digest(event) != sha
-                or encode(event) != raw
             ):
                 raise Corrupt(f"broken journal at {n}")
-            self._accept(event, sha)
+            try:
+                self._accept(event, sha)
+            except (KeyError, TypeError, AttributeError, ValueError) as e:
+                raise Corrupt(f"malformed event at {n}") from e
 
     def _accept(self, event, sha):
         self.n, self.head = event["n"], sha
@@ -226,7 +232,15 @@ def fold(s, event):
         s["effects"][q["name"]] = r
     elif kind == "finish":
         s["status"], b["status"], s["final"] = "finished", "finished", r
-    elif kind not in ("start", "model", "rejected", "dispatch", "lookup", "duplicate"):
+    elif kind not in (
+        "start",
+        "model",
+        "rejected",
+        "dispatch",
+        "lookup",
+        "duplicate",
+        "validation",
+    ):
         raise Corrupt(f"unknown event {kind}")
 
 
@@ -250,9 +264,35 @@ def replay(path, branch=None, *, expected_head=None):
             if e["branch"] == branch
             or (e["kind"] in ("fork", "delegate") and e["request"]["name"] == branch)
         ]
+        initial = {}
+        # The creator and the author of the starting checkpoint may be different.
+        for event in tx.events:
+            fold(initial, event)
+            if branch in initial["branches"]:
+                break
+        origin = events[0]["request"] or {}
+        refs = set(initial["branches"][branch]["bindings"].values())
+        for event in events:
+            if event["kind"] in {"verified", "reuse"}:
+                refs.add(event["result"]["id"])
+        evidence = {}
+        while refs:
+            ref = refs.pop()
+            a = tx.state["artifacts"][ref]
+            evidence[ref] = a
+            refs.update(set(a["parents"].values()) - evidence.keys())
         return {
             "head": tx.head,
             "lineage": lineage[::-1],
+            "start": initial["branches"][branch],
+            "checkpoint": initial["snapshots"].get(origin.get("from")),
+            "sources_at_start": initial["inputs"],
+            "source_updates": [
+                e
+                for e in tx.events
+                if e["kind"] == "input" and events[0]["n"] < e["n"] <= events[-1]["n"]
+            ],
+            "artifacts": evidence,
             "branch": tx.state["branches"][branch],
             "events": events,
             "spent": sum(e["cost"] for e in events if e["branch"] == branch),

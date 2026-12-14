@@ -32,8 +32,8 @@ print(view["final"])
 ```
 
 Replace the callback with a trusted model adapter that sends the observation
-and returns an action. One decision costs one unit, plus any registered tool
-cost. A first-turn answer is valid. Pass `mode="single"` to disable branching,
+and returns an action. One decision costs one unit, plus the tool cost and one unit per reserved
+artifact check. A first-turn answer is valid. Pass `mode="single"` to disable branching,
 delegation and import. A model in the default mode may simply keep working in
 the main branch. No planner or supervisor runs.
 
