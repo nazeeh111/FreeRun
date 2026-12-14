@@ -1,0 +1,80 @@
+# Action and trust contract
+
+The model receives a fresh JSON view and returns one JSON object. Use the
+operation names below as the value of `op`. Only the owner creates the session,
+registers adapters, changes inputs or chooses the budget. Model-facing data
+must be public to that model. The owner retains sole access to the journal and
+the process running the adapters.
+
+| Operation | Other fields | Result |
+|---|---|---|
+| `context` | `value` | Replace local notes with any finite JSON tree. |
+| `call` | `tool`, `as`, optional `args`, `uses` | Verify a new result. The parent names in `uses` must be bound locally. |
+| `checkpoint` | `name` | Save notes and checked binding references under a fresh name. |
+| `fork` | `from`, `name` | Open a branch from a checkpoint and switch to it. |
+| `delegate` | `name`, `role`, `goal`, optional `from` | Switch to a child, optionally using another permitted callback. |
+| `switch` | `name` | Resume an open branch. |
+| `fail`, `return` | optional `note` | Close this branch. Resume the parent or next open branch. |
+| `reuse` | `id`, `as` | Recheck the entire artifact graph and bind a value. |
+| `effect` | `name` | Attempt one owner-defined operation. An existing intent suppresses dispatch. |
+| `reconcile` | `name` | Ask the provider about that exact operation. |
+| `finish` | optional `answer`, `take` | Stop the job and optionally export a list of checked binding names. |
+
+The free-form answer and notes are claims. Only exported artifact IDs carry a
+tool's postcondition. Read them in `replay(path)["state"]["artifacts"]`. A
+delegate shares the job's authority and budget. Use `roles=["reader"]` at
+creation and `run(model, delegates={"reader": other_model})` for a separate
+model callback. All callbacks run serially. The model can change strategy
+without committing to a plan. A terminal job cannot spend further units.
+
+## Trusted adapters
+
+A `Tool` declares its source names, revision, fixed extra cost, deterministic
+function and independent check. Each receives isolated JSON copies of declared
+inputs, arguments and the chosen parent values. A result is admitted only when
+the check returns exactly true. See [the example](../src/freerun/demo.py).
+Include environment, datasets, random seeds and every relevant dependency in
+declared inputs or the revision. Register a separate session for a changed
+contract. Hidden I/O in a purportedly pure callback violates this contract.
+Only use callbacks you trust. FreeRun provides no shell, object deserialization
+or operating system isolation for arbitrary plugins.
+
+Use `session.update_input(name, new_value)` when a source changes. Input
+digests are global, so a checkpoint never rewinds freshness. A stale binding is
+hidden from the current view and rejected on import, consumption, export or
+fork. A matching unrelated input need not invalidate it. The engine cannot
+invalidate facts the model wrote into its notes. Inspect those as unverified text.
+
+An `Effect` binds one stable idempotency key and fixed payload to a trusted
+sender and a read-only lookup. A confirmed response must refer to that exact
+operation. Keep credentials inside the adapters. Register exactly one name per
+logical operation and use a provider that honors that key globally if multiple
+jobs or restored databases can address it. A committed intent remains unknown
+across a crash. There is no automatic resend, even if a crash preceded the
+send. Unresolved intent blocks finish. An owner can call `session.reconcile`
+after budget exhaustion. Record this as an intervention. Without authoritative
+lookup, leave the outcome unknown.
+
+## Accounting and persistence
+
+An action costs one integer unit plus the declared tool cost if dispatched.
+Malformed requests and unsuccessful calls count. `run` commits the decision
+debit before the callback. With the line protocol `step` accounts at ingress.
+Adapters must enforce their own token, monetary, time and process limits within
+the assigned tariff. The balance is a logical work limit. A job has one
+serialized SQLite admission order. A concurrent change discards an outstanding
+model decision or tool result. A crash can strand a debit with no result.
+Reopen with `Session(path, tools=..., effects=...)` and inspect before continuing.
+
+Only exact JSON primitives and trees with string keys are accepted. No open
+files, process state, arbitrary object hooks, sessions, provider handles or
+uncommitted external effects are cloned. Text and bindings are copied by value
+and content ID. Each JSON field tree is bounded to 128 KiB in canonical form,
+32 levels and 32,768 nodes. Use modest jobs. State reconstruction reads the
+entire journal. Avoid storing sensitive data in task inputs, actions or notes.
+
+The SHA-256 chain detects corruption. Pin the returned head independently and
+pass `--head` for truncation detection. A party with write access to both the
+log and its pin can replace history. The journal is local plaintext. Use a
+private owner directory. Do not expose its filesystem or the privileged Python
+objects to a model. Replay only folds recorded events and never reruns effects.

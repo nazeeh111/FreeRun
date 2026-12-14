@@ -1,0 +1,93 @@
+import argparse
+import json
+import sqlite3
+import sys
+from pathlib import Path
+
+from .core import Session
+from .demo import demo, tools
+from .ledger import Corrupt, Invalid, replay
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(
+        prog="freerun", description="Run and audit a budgeted task."
+    )
+    sub = p.add_subparsers(dest="command", required=True)
+    sub.add_parser(
+        "demo", help="run an offline failure and recovery scenario"
+    ).add_argument("directory")
+    start = sub.add_parser("start", help="create a journal from a public JSON task")
+    start.add_argument("path")
+    start.add_argument("task", type=Path)
+    start.add_argument("--budget", type=int, default=32)
+    start.add_argument("--single", action="store_true")
+    drive = sub.add_parser(
+        "drive", help="stream views out and model actions in, one JSON per line"
+    )
+    drive.add_argument("path")
+    inspect = sub.add_parser("inspect", help="verify and display an execution timeline")
+    inspect.add_argument("path")
+    inspect.add_argument("--head")
+    play = sub.add_parser("replay", help="reconstruct a branch offline")
+    play.add_argument("path")
+    play.add_argument("--branch")
+    play.add_argument("--head")
+    a = p.parse_args(argv)
+    try:
+        if a.command == "demo":
+            result = demo(a.directory)
+        elif a.command == "start":
+            task = json.loads(a.task.read_text())
+            result = Session.create(
+                a.path,
+                task["instructions"],
+                task.get("inputs"),
+                budget=a.budget,
+                tools=tools(),
+                mode="single" if a.single else "free",
+            ).view()
+        elif a.command == "drive":
+            run = Session(a.path, tools=tools())
+            while True:
+                v = run.view()
+                print(json.dumps(v), flush=True)
+                if v["status"] != "open" or not v["remaining"]:
+                    break
+                line = sys.stdin.readline()
+                if not line:
+                    break
+                try:
+                    action = json.loads(line)
+                except (ValueError, RecursionError):
+                    action = None
+                run.step(action)
+            return 0
+        elif a.command == "replay":
+            result = replay(a.path, a.branch, expected_head=a.head)
+        else:
+            data = replay(a.path, expected_head=a.head)
+            s = data["state"]
+            print(
+                f"{s['status']}   {s['spent']}/{s['policy']['budget']} units   {data['head']}"
+            )
+            print("step   branch             event          cost   detail")
+            for e in data["events"]:
+                r, q = e["result"] or {}, e["request"] or {}
+                if not isinstance(q, dict):
+                    q = {}
+                detail = (
+                    r.get("error")
+                    or r.get("status")
+                    or r.get("id", "")[:12]
+                    or q.get("name", "")
+                )
+                print(
+                    f"{e['n']:>4}   {e['branch']:<18} {e['kind']:<14} {e['cost']:>4}   "
+                    f"{json.dumps(detail) if detail else ''}"
+                )
+            return 0
+        print(json.dumps(result, indent=2))
+        return 0
+    except (Corrupt, Invalid, KeyError, ValueError, OSError, sqlite3.Error) as err:
+        p.error(str(err))

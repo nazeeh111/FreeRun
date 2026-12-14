@@ -1,0 +1,26 @@
+[build-system]
+requires = ["uv_build>=0.11.0,<0.12.0"]
+build-backend = "uv_build"
+
+[project]
+name = "freerun-engine"
+version = "0.1.0"
+description = "Model-directed execution with a shared budget and checked artifact reuse"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+freerun = "freerun.cli:main"
+
+[project.urls]
+Repository = "https://github.com/nazeeh111/FreeRun"
+
+[tool.uv.build-backend]
+module-name = "freerun"
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]

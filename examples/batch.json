@@ -1,0 +1,4 @@
+{
+  "instructions": "Return totals grouped by zone.",
+  "inputs": {"rows": [{"zone": "east", "count": 7}, {"zone": "west", "count": 4}, {"zone": "east", "count": 5}]}
+}

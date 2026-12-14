@@ -1,0 +1,2 @@
+{"op":"call","tool":"totals","as":"zones"}
+{"op":"finish","take":["zones"]}
