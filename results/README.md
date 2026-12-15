@@ -69,13 +69,12 @@ and [calibration](calibration.json) document the model inputs and limitations.
 
 ## Check the published results
 
-Start at the repository root with Python 3.12. The selection and policy
+Start at the repository root with Python 3.12 and [install the engine](../README.md#run-the-recovery). The selection and policy
 audits use the standard library and the installed engine. The second audit
 includes the first and checks all 282,365 decisions. It can take several
 minutes on a CPU.
 
 ```sh
-python -m pip install .
 python -m analysis.audit results/run
 python -m analysis.decisions results/run
 python -m analysis.evidence

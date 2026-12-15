@@ -27,6 +27,34 @@ creation and `run(model, delegates={"reader": other_model})` for a separate
 model callback. All callbacks run serially. The model can change strategy
 without committing to a plan. A terminal job cannot spend further units.
 
+## Delegation over the CLI
+
+Grant roles at creation. Repeat `--role NAME` for more than one role.
+The client reading `drive` sends each observation to the callback for
+`view.role` and returns exactly one JSON action. One client owns the stream.
+A role name is a routing label. It carries no extra tool grants or secrets.
+The engine never starts a model service automatically. Model actions and
+fields in the task file cannot add roles.
+
+```sh
+freerun start work/roles.sqlite examples/batch.json --budget 16 --role analyst
+freerun drive work/roles.sqlite < examples/delegate.jsonl
+freerun replay work/roles.sqlite --branch counts
+freerun inspect work/roles.sqlite
+```
+
+The [recorded decisions](../examples/delegate.jsonl) demonstrate the protocol
+without requiring a model. The parent saves a checkpoint. The analyst starts
+from that checkpoint, replaces its own notes, calculates totals and returns.
+The parent still has its own notes. It chooses to recheck and import the
+result, then exports it. The two roles spend 13 of 16 units in total.
+
+The fixture uses the known receipt ID for those inputs. In a live client,
+use the returned IDs from `references` and `artifacts`. This allows the
+model to choose whether a returned or failed child left anything useful.
+Omitting `--role` grants no delegates. Use `--single` to disable the
+branching operations as well.
+
 ## Trusted adapters
 
 A `Tool` declares its source names, revision, fixed extra cost, deterministic

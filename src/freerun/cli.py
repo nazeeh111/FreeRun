@@ -27,7 +27,17 @@ def main(argv=None):
     start.add_argument("path")
     start.add_argument("task", type=Path)
     start.add_argument("--budget", type=int, default=32)
-    start.add_argument("--single", action="store_true")
+    mode = start.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--single", action="store_true", help="disable branching and delegation"
+    )
+    mode.add_argument(
+        "--role",
+        action="append",
+        metavar="NAME",
+        default=[],
+        help="grant a delegate role to the client handling drive (repeatable)",
+    )
     drive = sub.add_parser(
         "drive", help="stream views out and model actions in, one JSON per line"
     )
@@ -69,6 +79,7 @@ def main(argv=None):
                 budget=a.budget,
                 tools=tools() if "rows" in (task.get("inputs") or {}) else {},
                 mode="single" if a.single else "free",
+                roles=a.role,
             ).view()
         elif a.command == "drive":
             run = Session(a.path, tools=tools())

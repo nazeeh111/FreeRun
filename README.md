@@ -16,12 +16,28 @@ and every result that depends on it.
 
 ## Run the recovery
 
-From a checkout with Python 3.11 or later, install into a fresh virtual
-environment. The engine has no runtime dependencies. No model service, API
-key or network connection is needed to run the examples.
+The CLI and Python API require Python 3.11 or later and have no runtime
+dependencies. In a fresh virtual environment, install the wheel from
+[Releases](https://github.com/nazeeh111/FreeRun/releases) by running the
+following command in the download directory.
 
 ```sh
-python -m pip install .
+python -m pip install --no-index --no-deps freerun_engine-0.1.0-py3-none-any.whl
+```
+
+The examples and study files live in the source checkout. To build and
+install from that checkout offline with uv 0.11, use the commands below.
+With access to the `uv_build` package, `python -m pip install .` is another
+option.
+
+```sh
+uv build --offline --wheel
+python -m pip install --no-index --no-deps dist/freerun_engine-0.1.0-py3-none-any.whl
+```
+
+From the repository root, run the recovery without a model service or API key.
+
+```sh
 freerun replay examples/failed.frlog --branch b1
 freerun recover work/pipeline results/freehand/tolerant.json
 freerun replay work/pipeline/run.sqlite --branch pipeline
@@ -84,6 +100,9 @@ freerun start work/one.sqlite examples/batch.json --single
 freerun drive work/one.sqlite < examples/one.jsonl
 freerun inspect work/one.sqlite
 ```
+
+For [delegation over the CLI](docs/engine.md#delegation-over-the-cli),
+the owner grants named roles. The model decides when to use one.
 
 FreeRun meters logical work. The adapter must enforce wall time, token and
 currency limits within its tariff. Only finite JSON state and checked artifact

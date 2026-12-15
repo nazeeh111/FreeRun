@@ -1,0 +1,8 @@
+{"op":"context","value":{"focus":"Deliver the checked zone totals."}}
+{"op":"checkpoint","name":"initial"}
+{"op":"delegate","name":"counts","role":"analyst","goal":"Group the input rows by zone.","from":"initial"}
+{"op":"context","value":{"focus":"Check that east appears twice."}}
+{"op":"call","tool":"totals","as":"zones"}
+{"op":"return","note":"The zone totals passed their check."}
+{"op":"reuse","id":"a6132ae4921ef5f94f3577bd7361e706cdb936195aa80904260344b6618b84a8","as":"zones"}
+{"op":"finish","take":["zones"]}
