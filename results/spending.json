@@ -1,0 +1,176 @@
+{
+  "all_draws_within_support": true,
+  "jobs_sha256": "ffabcd39d17cd0dde5d5ca90dd09b0407a2dd0c91c4f0719d5bfb085b5a724c7",
+  "policies": {
+    "branch": {
+      "common_spend_interval": [
+        35.34444444444445,
+        66.42407407407407
+      ],
+      "difference_at_endpoints_pp": [
+        3.739803384980905,
+        6.938345673314794
+      ],
+      "hi_pp": 6.5063829673229305,
+      "lo_pp": 4.1947746259822525,
+      "observed_cost_rate_by_cap": [
+        [
+          35.34444444444445,
+          0.26574074074074056
+        ],
+        [
+          71.45833333333334,
+          0.39814814814814825
+        ]
+      ],
+      "probability_96": 0.42650565341127583,
+      "projected_rate": 0.32221324855352995,
+      "transfer_minus_policy_pp": 5.324971440943315
+    },
+    "prefix": {
+      "common_spend_interval": [
+        35.963888888888896,
+        66.42407407407407
+      ],
+      "difference_at_endpoints_pp": [
+        1.6232579073669595,
+        1.0181177414825993
+      ],
+      "hi_pp": 2.5486433586795947,
+      "lo_pp": 0.07156861521723612,
+      "observed_cost_rate_by_cap": [
+        [
+          35.963888888888896,
+          0.28981481481481475
+        ],
+        [
+          68.69351851851856,
+          0.45000000000000007
+        ]
+      ],
+      "probability_96": 0.4516804345366067,
+      "projected_rate": 0.36216732886558606,
+      "transfer_minus_policy_pp": 1.3295634097377051
+    },
+    "repeated": {
+      "common_spend_interval": [
+        35.07037037037037,
+        61.1
+      ],
+      "difference_at_endpoints_pp": [
+        -1.4462200506920597,
+        -4.351786226011001
+      ],
+      "hi_pp": -1.6394076166309017,
+      "lo_pp": -4.83397958453204,
+      "observed_cost_rate_by_cap": [
+        [
+          21.42962962962963,
+          0.23703703703703685
+        ],
+        [
+          61.1,
+          0.46759259259259256
+        ]
+      ],
+      "probability_96": 0.7390299691905516,
+      "projected_rate": 0.4074245021559697,
+      "transfer_minus_policy_pp": -3.1961539193006594
+    },
+    "retry": {
+      "common_spend_interval": [
+        35.07037037037037,
+        63.24444444444446
+      ],
+      "difference_at_endpoints_pp": [
+        -0.232807514024147,
+        2.0255142331511102
+      ],
+      "hi_pp": 2.3061914167343223,
+      "lo_pp": -0.23847134812684245,
+      "observed_cost_rate_by_cap": [
+        [
+          31.143518518518533,
+          0.2888888888888889
+        ],
+        [
+          63.24444444444446,
+          0.41388888888888914
+        ]
+      ],
+      "probability_96": 0.6106896651186934,
+      "projected_rate": 0.36522509702872574,
+      "transfer_minus_policy_pp": 1.0237865934237367
+    },
+    "salvage": {
+      "common_spend_interval": [
+        35.07037037037037,
+        66.42407407407407
+      ],
+      "difference_at_endpoints_pp": [
+        0.0,
+        0.0
+      ],
+      "hi_pp": 0.0,
+      "lo_pp": 0.0,
+      "observed_cost_rate_by_cap": [
+        [
+          35.07037037037037,
+          0.301851851851852
+        ],
+        [
+          66.42407407407407,
+          0.44907407407407424
+        ]
+      ],
+      "probability_96": 0.5,
+      "projected_rate": 0.3754629629629631,
+      "transfer_minus_policy_pp": 0.0
+    }
+  },
+  "purpose": "post-hoc cap mixtures for restart comparisons at equal mean charges",
+  "repeat_by_scorer": {
+    "large": {
+      "draws_outside_support": 159,
+      "gap_pp": 14.361454002543116,
+      "interval_pp": null,
+      "probability_96": 0.19654108267969655,
+      "repeated_support": [
+        33.03055555555555,
+        54.63333333333335
+      ],
+      "transfer_mean": 37.27638888888889,
+      "transfer_rate": 0.765277777777778
+    },
+    "medium": {
+      "draws_outside_support": 0,
+      "gap_pp": -3.8559941520468044,
+      "interval_pp": [
+        -6.900418720169716,
+        -0.7927269123355252
+      ],
+      "probability_96": 0.677631578947369,
+      "repeated_support": [
+        20.647222222222226,
+        67.51388888888886
+      ],
+      "transfer_mean": 52.405555555555566,
+      "transfer_rate": 0.35138888888888886
+    },
+    "qwen": {
+      "draws_outside_support": 9807,
+      "gap_pp": null,
+      "interval_pp": null,
+      "probability_96": null,
+      "repeated_support": [
+        10.61111111111111,
+        61.15277777777779
+      ],
+      "transfer_mean": 62.55972222222222,
+      "transfer_rate": 0.00972222222222222
+    }
+  },
+  "resamples": 10000,
+  "target_units": 50.74722222222222,
+  "tasks": 120
+}

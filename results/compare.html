@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Verified completion under two spending rules</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f8f5;--paper:#fff;--ink:#162b29;--mute:#4d635f;--rule:#d6dfdb;--transfer:#006b59;--control:#995020;--wash:#e6f3ed}
+@media(prefers-color-scheme:dark){:root{--bg:#111a19;--paper:#192523;--ink:#f1f6f2;--mute:#b0c3be;--rule:#3b504b;--transfer:#67dfbc;--control:#ffb780;--wash:#243c34}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums}
+main{max-width:890px;padding:clamp(14px,4vw,40px);margin:auto}
+h1{margin:.25em 0 .35em;font-size:clamp(24px,4vw,34px);line-height:1.16;letter-spacing:-.03em;font-weight:620}
+h2{font-size:18px;font-weight:580;margin:0}
+small,p{color:var(--mute);margin:0;font-size:14px}
+.controls,.split,.switch,.line,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.controls,.split{justify-content:space-between}
+.controls{margin:24px 0 16px;gap:16px}
+.switch{background:var(--paper);border:1px solid var(--rule);border-radius:9px;padding:3px;gap:2px;flex:0 1 auto}
+button,select{background:var(--paper);font:inherit;font-size:14px;font-weight:520;border-radius:6px;min-height:38px;cursor:pointer;padding:6px 12px;border:1px solid var(--rule);color:var(--ink);max-width:100%}
+.switch button{border:none;flex:auto}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--transfer);outline-offset:3px}
+label{color:var(--mute);font-size:14px;font-weight:510}
+section{padding:clamp(14px,3vw,24px);border:1px solid var(--rule);border-radius:13px;background:var(--paper)}
+.result{display:flex;justify-content:space-between;gap:16px;align-items:baseline;flex-wrap:wrap}
+#gap{font-size:clamp(24px,5vw,34px);font-weight:620;letter-spacing:-.035em}
+#ci{font-size:14px;color:var(--mute)}
+.rule{height:1px;background:var(--rule);margin:18px 0}
+.row{display:grid;grid-template-columns:minmax(95px,1fr) 72px 84px 92px;gap:6px;text-align:right;line-height:1.25;padding:7px 0;font-size:15px}
+.row>:first-child{text-align:left}
+.col{font-size:13px;color:var(--mute)}
+.teal{color:var(--transfer)}
+.rust{color:var(--control)}
+strong,b{font-weight:600}
+.chart{width:100%;display:block;height:260px;margin:14px 0 6px}
+svg text{font:12px system-ui,sans-serif;fill:var(--mute)}
+#mean{width:100%;margin:6px 0;accent-color:var(--transfer);height:24px;cursor:pointer}
+#reset{font-size:13px;min-height:30px;background:transparent;padding:3px 9px}
+.chart-note{font-size:13px;text-align:center;line-height:1.4}
+.price{border-radius:8px;background:var(--wash);padding:12px;margin-top:17px}
+.price label,.price output{color:var(--ink);font-size:15px}
+#explanation{font-size:15px;margin-top:18px;color:var(--ink)}
+details{margin-top:18px;font-size:14px}
+summary{font-weight:550;cursor:pointer}
+details p{margin:9px 0}
+[hidden]{display:none!important}
+@media(max-width:535px){.row{font-size:14px;grid-template-columns:minmax(72px,1fr) 50px 53px 60px;gap:3px}.col{font-size:12px}.switch{width:100%}.result{gap:6px}.line{width:100%}.line select{flex:1;min-width:120px}.chart{margin-top:4px}.controls{margin-top:17px}button,select{min-height:42px}}
+@media(max-width:355px){section{padding:10px}.row{font-size:13px}.col{font-size:11px}.switch button{padding:5px}.line{gap:6px}}
+</style>
+<main>
+  <small>120 held-out tasks · 2,160 matched blocks · Pooled across scorers</small>
+  <h1>Verified completion under two spending rules</h1>
+  <p>Compare checked transfer with another way to restart a failed attempt.</p>
+  <div class="controls">
+    <div class="switch" role="group" aria-label="Spending rule">
+      <button id="cap" aria-pressed="true">Matched caps</button>
+      <button id="cost" aria-pressed="false">Equal mean spend</button>
+    </div>
+    <label class="line" for="other">Compare with
+      <select id="other">
+        <option value="repeated">Repeated Freehand</option>
+        <option value="retry">Sequential retry</option>
+        <option value="branch">Rebuild each sweep</option>
+        <option value="prefix">Copy a prefix</option>
+      </select>
+    </label>
+  </div>
+  <section>
+    <div aria-live="polite" aria-atomic="true">
+      <h2 id="title">Transfer minus repeated Freehand</h2>
+      <div class="result"><span id="gap"></span><span id="ci"></span></div>
+    </div>
+    <div class="rule"></div>
+    <div class="row col"><span>Policy</span><span>Cap 96</span><span>Mean units</span><span>Pass rate</span></div>
+    <div class="row"><strong class="teal">● Transfer</strong><span id="ta"></span><span id="tb"></span><b id="tc"></b></div>
+    <div class="row"><strong class="rust" id="label"></strong><span id="ca"></span><span id="cb"></span><b id="cc"></b></div>
+    <svg class="chart" id="chart" role="img" aria-label="Completion by mean units used. Values are listed above."></svg>
+    <p class="chart-note">Small marks show the two tested caps. Large marks show the selected mix.</p>
+    <div id="costbox" class="price" hidden>
+      <div class="split">
+        <label for="mean">Mean spend <output id="amount"></output></label>
+        <button id="reset">Use transfer mean</button>
+      </div>
+      <input id="mean" type="range" step="any" aria-describedby="support">
+      <div class="split" id="support"><small id="low"></small><small>Shared range</small><small id="high"></small></div>
+    </div>
+    <p id="explanation"></p>
+    <noscript>This offline comparison requires JavaScript. Full estimates are in the accompanying tables.</noscript>
+  </section>
+  <details>
+    <summary>How the estimates were calculated</summary>
+    <p>Each policy ran under 48 and 96 units. Matched caps give both the larger allowance half the time, with paired outcomes on the same tasks. Policies can spend less than their caps.</p>
+    <p>Equal mean spend is a post-hoc projection. It changes how often each policy receives 96 units, independently of task. The projection pools all three scorers. A different scorer mix can reverse the ranking. The lines connect measured rates and costs under the two caps. They show mixtures of tested allocations. They do not predict a new run at an intermediate cap.</p>
+    <p>Intervals use 10,000 paired task resamples within domains. The projected interval is available at the original transfer mean only. Only the matched-cap comparison with rebuilding was confirmatory.</p>
+  </details>
+</main>
+<script type="application/json" id="measurements">{"target":50.74722222222222,"policies":{"branch":{"points":[[35.34444444444445,0.26574074074074056],[71.45833333333334,0.39814814814814825]],"original":[3.3333333333333326,5.46296296296296],"adjusted":[4.1947746259822525,6.5063829673229305]},"prefix":{"points":[[35.963888888888896,0.28981481481481475],[68.69351851851856,0.45000000000000007]],"original":[-0.6481481481481483,1.712962962962963],"adjusted":[0.07156861521723612,2.5486433586795947]},"repeated":{"points":[[21.42962962962963,0.23703703703703685],[61.1,0.46759259259259256]],"original":[1.1111111111111112,3.518518518518518],"adjusted":[-4.83397958453204,-1.6394076166309017]},"retry":{"points":[[31.143518518518533,0.2888888888888889],[63.24444444444446,0.41388888888888914]],"original":[1.2500000000000004,3.6111111111111103],"adjusted":[-0.23847134812684245,2.3061914167343223]},"salvage":{"points":[[35.07037037037037,0.301851851851852],[66.42407407407407,0.44907407407407424]],"original":null,"adjusted":[0.0,0.0]}}}</script>
+<script>
+'use strict';
+const get = id => document.getElementById(id);
+const data = JSON.parse(get('measurements').textContent);
+const names = {repeated:'Repeated Freehand', retry:'Sequential retry', branch:'Rebuild', prefix:'Prefix'};
+const fixed = (n,d=2) => n.toFixed(d);
+const pct = (n,d=2) => fixed(100*n,d)+'%';
+const signed = n => (n < -0.005 ? '−' : n > 0.005 ? '+' : '')+fixed(Math.abs(n));
+let equal = false;
+let reference = true;
+function coordinates(points, units) {
+  const [[x0,y0],[x1,y1]] = points;
+  const q = equal ? Math.min(1,Math.max(0,(units-x0)/(x1-x0))) : .5;
+  return [q,x0+(x1-x0)*q,y0+(y1-y0)*q];
+}
+function draw(a,b,t,c) {
+  const chart=get('chart'), w=chart.clientWidth||690, left=40, right=w-14;
+  const x=v=>left+(v-20)*(right-left)/55, y=v=>211-(v-.2)*590;
+  const label=(u,v,s,anchor='middle')=>'<text x="'+u+'" y="'+v+'" text-anchor="'+anchor+'">'+s+'</text>';
+  const line=(u,v,r,z,stroke='var(--rule)',style='')=>'<line x1="'+u+'" y1="'+v+'" x2="'+r+'" y2="'+z+'" stroke="'+stroke+'" '+style+'/>';
+  let svg=label(left,14,'Verified completion','start');
+  for(const n of [20,30,40,50]) {
+    svg+=line(left,y(n/100),right,y(n/100));
+    svg+=label(left-7,y(n/100)+4,n+'%','end');
+  }
+  for (const n of (w<430 ? [20,35,50,65] : [20,30,40,50,60,70])) svg+=label(x(n),230,n);
+  svg+=label((left+right)/2,254,'Mean units per task');
+  for (const [series,point,rust] of [[a,t,false],[b,c,true]]) {
+    const ink=rust?'var(--control)':'var(--transfer)';
+    const [u,v]=series;
+    const mark=(h,k,r)=>rust ?
+      '<path d="M '+h+' '+(k-r)+' l '+r+' '+r+' -'+r+' '+r+' -'+r+' -'+r+' Z" fill="'+ink+'"/>' :
+      '<circle cx="'+h+'" cy="'+k+'" r="'+r+'" fill="'+ink+'"/>';
+    svg+=line(x(u[0]),y(u[1]),x(v[0]),y(v[1]),ink,'stroke-width="2.25" '+(rust?'stroke-dasharray="6 4"':''));
+    svg+=mark(x(u[0]),y(u[1]),rust?4:3.5)+mark(x(v[0]),y(v[1]),rust?4:3.5);
+    svg+=line(x(point[1]),y(point[2]),x(point[1]),211,'var(--mute)','opacity=".65" stroke-dasharray="2 4"');
+    svg+=mark(x(point[1]),y(point[2]),rust?7.5:6);
+  }
+  chart.innerHTML=svg;
+}
+function render() {
+  const id=get('other').value, info=data.policies[id], slider=get('mean');
+  const a=data.policies.salvage.points, b=info.points;
+  const lo=Math.max(a[0][0],b[0][0]), hi=Math.min(a[1][0],b[1][0]);
+  slider.min=String(lo); slider.max=String(hi);
+  if(reference) slider.value=String(data.target);
+  const units=reference?data.target:Number(slider.value);
+  const t=coordinates(a,units), c=coordinates(b,units);
+  get('cap').setAttribute('aria-pressed',String(!equal));
+  get('cost').setAttribute('aria-pressed',String(equal));
+  get('title').textContent='Transfer minus '+names[id];
+  get('label').textContent='◆ '+names[id];
+  get('gap').textContent=signed(100*(t[2]-c[2]))+' percentage points';
+  const bounds=equal?info.adjusted:info.original;
+  get('ci').textContent=reference?'95% interval   '+signed(bounds[0])+' to '+signed(bounds[1]):'Exploratory projection';
+  for(const [p,v] of [['t',t],['c',c]]) {
+    get(p+'a').textContent=pct(v[0],1); get(p+'b').textContent=fixed(v[1]); get(p+'c').textContent=pct(v[2]);
+  }
+  get('costbox').hidden=!equal;
+  get('amount').textContent=fixed(units)+' units';
+  slider.setAttribute('aria-valuetext',fixed(units)+' units');
+  get('low').textContent=fixed(lo); get('high').textContent=fixed(hi);
+  get('explanation').textContent=equal ?
+    'At this average, transfer receives the 96-unit cap on '+pct(t[0],1)+' of tasks and '+names[id]+' on '+pct(c[0],1)+'. This post-hoc projection uses only mixtures of the two tested caps.' :
+    'Each policy receives 48 units on half the runs and 96 on the other half. Their stopping rules lead to different average charges.';
+  draw(a,b,t,c);
+}
+function show(mode) { equal=mode; reference=true; render(); }
+get('cap').onclick=()=>show(false);
+get('cost').onclick=()=>show(true);
+get('reset').onclick=()=>show(true);
+get('other').onchange=()=>show(equal);
+get('mean').oninput=()=>{reference=false; render();};
+window.addEventListener('resize',render);
+render();
+</script>
+</html>

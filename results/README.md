@@ -31,6 +31,14 @@ released pass bits.
    pooled results, timing by phase, route counts and examples.
    [alignment.json](alignment.json) contains the supplementary probe-order
    check. Omitted counter keys have count zero.
+5. [spending.json](spending.json) uses the locked jobs for an exploratory
+   reweighting of the two budget levels. The [comparison](compare.html)
+   is a standalone document with no network requests. Open it locally to
+   vary the mean charge or switch controls. Changing the slider projects
+   a new allocation across tasks and never selects an alternative answer.
+   The pooled comparison uses a common target across all scorers. The
+   separate analysis by scorer reports null for an unreachable point and
+   omits an interval if even one resample would require extrapolation.
 
 ## Read the columns
 
@@ -71,10 +79,17 @@ python -m pip install .
 python -m analysis.audit results/run
 python -m analysis.decisions results/run
 python -m analysis.evidence
+python -m analysis.recount
 mkdir -p work
 python -m analysis.alignment results/run > work/alignment.json
 cmp work/alignment.json results/alignment.json
 ```
+
+The independent recount imports no experiment code. It recomputes the
+submission digest, every grade join and debit, all published pass rates and
+paired counts, then draws 50,000 task resamples with the Python standard
+library. It reproduced 54 tasks with at least one primary gain and both
+interval endpoints. This check is separate from the planned analysis.
 
 For the exact bootstrap analysis use NumPy 2.3.5. The report regenerates
 the public checks, counters, paired estimates and intervals. Printed decimals
@@ -84,9 +99,10 @@ are rounded.
 ```sh
 python -m pip install numpy==2.3.5
 python -m analysis.report results/run work/analysis
+python -m analysis.spending work/analysis/jobs.csv > work/analysis/spending.json
 python -m analysis.tex work/analysis work/analysis
 cmp work/analysis/jobs.csv results/jobs.csv
-for table in overall paired strata budgets costs; do
+for table in overall paired strata budgets costs mixtures; do
   cmp "work/analysis/$table.tex" "paper/$table.tex"
 done
 ```

@@ -5,7 +5,7 @@ import csv
 import math
 from pathlib import Path
 
-from bench.campaign import ARMS, BUDGETS
+from bench.campaign import ARMS, BUDGETS, hashfile, read
 
 from .audit import need
 
@@ -59,6 +59,41 @@ def pct(x):
 def signed(x):
     x = float(x)
     return "$" + (f"{x:+.2f}" if abs(x) > 0.0049 else "0.00") + "$"
+
+
+def mixture_table(base, contrast):
+    data = read(base / "spending.json")
+    need(data["jobs_sha256"] == hashfile(base / "jobs.csv"), "changed spending data")
+    rows = []
+    for a in ("salvage", "branch", "prefix", "retry", "repeated"):
+        r = data["policies"][a]
+        focal = a == "salvage"
+        rows.append(
+            row(
+                LABELS[a],
+                pct(r["probability_96"]),
+                f"{100 * r['projected_rate']:.2f}",
+                "---" if focal else signed(contrast("salvage", a)["delta_pp"]),
+                "---" if focal else signed(r["transfer_minus_policy_pp"]),
+                "---" if focal else f"$[{r['lo_pp']:.2f}, {r['hi_pp']:.2f}]$",
+            )
+        )
+    return table(
+        r"Cap mixtures at a mean of "
+        + f"{data['target_units']:.2f}"
+        + r" units. The two differences are transfer minus the row policy in points, first at matched caps and then at equal mean spending. Intervals describe the latter.",
+        "tab:mixtures",
+        "lrrrrr",
+        [
+            "Policy",
+            r"High cap (\%)",
+            r"Pass (\%)",
+            r"$\Delta$ cap",
+            r"$\Delta$ spend",
+            r"95\% CI",
+        ],
+        rows,
+    )
 
 
 def make(out, base):
@@ -189,7 +224,7 @@ def make(out, base):
             )
         )
     costs = table(
-        r"Charged work including all failed branches and discarded attempts. Reject counts rejected builds. Failed counts units on failed branches including their creation. Checks cover admission, import and export.",
+        r"Completed job records, including failed branches and discarded attempts. Reject counts rejected builds. Failed counts units on failed branches including their creation. Checks cover admission, import and export.",
         "tab:costs",
         "lrrrrrrr",
         ["Policy", "Turns", "Builds", "Reject", "Imports", "Checks", "Failed", "Units"],
@@ -295,6 +330,7 @@ def make(out, base):
         rows,
     )
     for k, v in {
+        "mixtures": mixture_table(base, delta),
         "overall": overall,
         "strata": subsets,
         "costs": costs,

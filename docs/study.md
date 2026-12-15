@@ -1,6 +1,6 @@
 # When does reuse pay?
 
-Reusing checked work improved completion after a restart. **A continuous
+Reusing checked work beat rebuilding the same results after a restart. **A continuous
 attempt did better when it could keep the same work in place.** The experiment
 compares nine strategies on 120 held-out four-function libraries. Each library
 has two public examples per function and 48 private inputs per domain. A pass
@@ -69,6 +69,47 @@ queries. The two lexical scorers contributed 93 of the 94 primary gains.
 The study cannot establish a gain for a general chat model making its own
 branching decisions on a large repository. The direct [Freehand file task](reproduction.md#direct-freehand-reproduction)
 used actual text generation and is separate from the comparison.
+
+## What if the average bill has to match?
+
+This is an exploratory check added after inspecting usage. In the original
+comparison each policy received 48 units half the time and 96 the other half.
+A different question arises when a team can allocate the two caps across
+many tasks and needs the same average charge across policies.
+
+Hold transfer at its original mean of 50.75 units. For each restart policy,
+choose the probability of receiving 96 units that matches this mean, before
+seeing the task. The other tasks get 48 units. Only the relative frequency
+of the two tested caps changes. No hidden grade selects an answer.
+
+| Policy | Chance of cap 96 | Projected pass | Transfer minus policy | Paired 95% interval |
+|---|---:|---:|---:|---:|
+| Transfer | 50.0% | 37.55% | — | — |
+| Rebuild | 42.7% | 32.22% | +5.32 points | 4.19 to 6.51 |
+| Copy a prefix | 45.2% | 36.22% | +1.33 points | 0.07 to 2.55 |
+| Sequential retry | 61.1% | 36.52% | +1.02 points | −0.24 to 2.31 |
+| Repeated Freehand | 73.9% | 40.74% | −3.20 points | −4.83 to −1.64 |
+
+**Repeated Freehand overtakes transfer under this rule.** Its point estimate
+is higher throughout their common range of achievable average spending,
+35.07 to 61.10 units. Its advantage grows from 1.45 to 4.35 points over that
+range. These are point estimates. The intervals above apply only at the
+transfer mean and re-estimate the weights in each bootstrap draw.
+
+**The pooled reversal depends on the scorer mix.** Matching repeated
+Freehand separately to each scorer's mean gave a transfer difference of
+−3.86 points for Lex64 (95% interval −6.90 to −0.79) and +14.36 for
+Lex128. The Lex128 target was unreachable in 159 of 10,000 resamples,
+so we withhold that interval. The Qwen target of 62.56 units was above
+repeated Freehand's 61.15 maximum even before resampling. We give no
+estimate beyond the observed range.
+
+The [offline comparison](../results/compare.html) lets you move the target
+within the observed range. The [calculation](../analysis/spending.py) uses
+the same task clusters as the main study. The target remained inside every
+control's range on all 10,000 paired draws. The cap mix is calibrated to the
+study population. Deployment would require separate calibration, and a
+matched mean cannot guarantee equal spending on a particular task.
 
 ## See both sides on the same task
 

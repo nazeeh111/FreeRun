@@ -4,6 +4,8 @@ FreeRun gives a model one budget for a task. It can stay in a single attempt,
 fork a checkpoint, hand work to another model, or import a verified result
 from a failed branch. Each choice leaves a receipt in a local SQLite journal.
 
+[Run the recovery](#run-the-recovery) · [Study results](#does-reuse-beat-another-attempt) · [Python API](docs/engine.md) · [Run data](results/README.md)
+
 In a recorded [Freehand run](results/freehand/tolerant.json), the model sorted
 seven IDs and then dropped every ID that occurred twice. The sort was useful.
 FreeRun can reconstruct the two operations separately, check the sort, and
@@ -88,9 +90,55 @@ currency limits within its tariff. Only finite JSON state and checked artifact
 references can be copied. Keep arbitrary code outside the host process and
 give models no filesystem access to the journal. See [trust assumptions](docs/engine.md#trusted-adapters).
 
-## Does salvage beat retries?
+## Does reuse beat another attempt?
 
-Try a trained selection policy on one development task from the checkout.
+We ran 19,440 jobs on 120 held-out tasks in string processing, scientific
+computing and automation. Within each matched block the nine policies saw the
+same task, weights, public examples, tools and cap. Two implementations agreed
+on every final grade. Only the selected submission counted.
+
+| Strategy | Independently verified | Mean units |
+|---|---:|---:|
+| Adaptive search | 49.7% | 40.5 |
+| One uninterrupted attempt | 48.4% | 42.3 |
+| Transfer from failed branches | 37.5% | 50.7 |
+| Copy an accepted prefix | 37.0% | 52.3 |
+| Two Freehand attempts | 35.2% | 41.3 |
+| Sequential retries | 35.1% | 47.2 |
+| Rebuild the same accepted work | 33.2% | 53.4 |
+
+**Transfer beat rebuilding by 4.35 percentage points** (95% paired interval
+3.33 to 5.46). It lost to a continuous attempt in 235 matched blocks and
+beat it in none. In each of their 811 joint successes the continuous attempt
+spent fewer units.
+
+**Matching the cap and matching mean spending give different answers.**
+Compared with repeated Freehand, transfer gained 2.31 points at the same
+caps. In a post-hoc projection at equal average spending across all scorers it
+trailed by 3.20 points. The ranking differed by scorer. The [offline comparison](results/compare.html) lets you vary spending
+within the measured range. Download and open it locally.
+
+This is a controlled synthesis benchmark with two trained classifiers and
+a restricted Qwen3-0.6B readout. Both classifiers together accounted for 93
+of the 94 gains over rebuilding. The [full results](docs/study.md) cover all
+nine policies and the limits of this comparison. The direct language-model
+file task above is separate.
+
+### Inspect a real pair
+
+```sh
+python -m analysis.evidence
+freerun replay examples/held.frlog --branch b1
+python -m analysis.trace salvage branch
+python -m analysis.trace native salvage
+```
+
+These commands show the first transfer win over rebuilding and the first
+single-attempt win over transfer in archive order. In the [held-out journal](examples/held.frlog) the first branch
+verified one function and failed three. Ten imports let the sixth branch
+finish for 93 of 96 units. Rebuilding would have required 113.
+
+### Run your own comparison
 
 ```sh
 python -m bench.play work/choice --task dev-coding-006 --tier large
@@ -98,31 +146,19 @@ python -m bench.play work/transfer --task dev-coding-006 --tier large --arm salv
 freerun inspect work/transfer/journal.sqlite
 ```
 
-In this illustration, three functions pass while the fourth needs another
-proposal. Rebuilding the first three on every branch cannot fit a third sweep.
-Importing them leaves enough budget. One uninterrupted attempt also succeeds
-and costs less.
-
-| Development strategy | All four functions correct | Units charged out of 48 |
-|---|---:|---:|
-| Rebuild on each branch | No | 38 |
-| Import verified work | Yes | 47 |
-| One uninterrupted attempt | Yes | 29 |
-| Adaptive search | Yes | 25 |
-
-This example was chosen to display the mechanism. The [prospective study](docs/protocol.md)
-fixes nine strategies, two budgets and three scorers on separate tasks.
-[Reproduction instructions](docs/reproduction.md) distinguish the direct
-Freehand run from the controlled program-synthesis comparison.
+The first command uses the development selector. The second fixes the
+transfer policy so you can inspect its decisions. For larger experiments
+see the [frozen protocol](docs/protocol.md), [run manifests and data](results/README.md)
+and [reproduction instructions](docs/reproduction.md).
 
 ## Check a change
 
 ```sh
 python -m unittest discover -s tests
-node --test tests/inspector.test.mjs
+node --test tests/inspector.test.mjs tests/test_comparison.mjs
 ```
 
-The second command exercises inspector interactions with a DOM test double.
+The second command checks both interactive reports with DOM test doubles.
 Contributions should include a small reproduction and a regression test.
 Report issues with sanitized inputs and the package version. Never attach
 private journals, keys or held-out graders.

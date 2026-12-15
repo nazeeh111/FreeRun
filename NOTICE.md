@@ -10,7 +10,7 @@ and libraries of [llama.cpp](https://github.com/ggml-org/llama.cpp/tree/aa16847d
 Neither upstream source tree is bundled.
 
 The Qwen readout archive contains scores and measurements for the project's
-public grammar. No model weights or inference libraries are included.
+public grammar. No Qwen weights or inference libraries are included.
 Obtain [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B) separately under its
 own terms for fresh direct inference. The study used a particular quantized
 file identified by SHA-256 in the model manifest. Other formats or builds
