@@ -6,7 +6,8 @@ from pathlib import Path
 
 from .core import Session
 from .demo import demo, tools
-from .ledger import Corrupt, Invalid, replay
+from .ledger import Corrupt, Invalid
+from .portable import read_record, snapshot
 
 
 def main(argv=None):
@@ -37,6 +38,12 @@ def main(argv=None):
     inspect.add_argument(
         "--html", type=Path, help="save a standalone sensitive copy of all events"
     )
+    dump = sub.add_parser(
+        "snapshot", help="save an entire execution as a sensitive .frlog file"
+    )
+    dump.add_argument("path")
+    dump.add_argument("output")
+    dump.add_argument("--head")
     play = sub.add_parser("replay", help="reconstruct a branch offline")
     play.add_argument("path")
     play.add_argument("--branch")
@@ -75,10 +82,12 @@ def main(argv=None):
                     action = None
                 run.step(action, expected_head=v["head"])
             return 0
+        elif a.command == "snapshot":
+            result = {"head": snapshot(a.path, a.output, expected_head=a.head)}
         elif a.command == "replay":
-            result = replay(a.path, a.branch, expected_head=a.head)
+            result = read_record(a.path, a.branch, expected_head=a.head)
         else:
-            data = replay(a.path, expected_head=a.head)
+            data = read_record(a.path, expected_head=a.head)
             if a.html:
                 from .inspector import export
 

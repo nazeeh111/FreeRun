@@ -1,0 +1,90 @@
+{
+  "large": {
+    "all": {
+      "first": 105,
+      "slots": 120,
+      "top3": 112
+    },
+    "automation": {
+      "first": 30,
+      "slots": 40,
+      "top3": 32
+    },
+    "coding": {
+      "first": 38,
+      "slots": 40,
+      "top3": 40
+    },
+    "science": {
+      "first": 37,
+      "slots": 40,
+      "top3": 40
+    }
+  },
+  "medium": {
+    "all": {
+      "first": 66,
+      "slots": 120,
+      "top3": 78
+    },
+    "automation": {
+      "first": 16,
+      "slots": 40,
+      "top3": 18
+    },
+    "coding": {
+      "first": 25,
+      "slots": 40,
+      "top3": 30
+    },
+    "science": {
+      "first": 25,
+      "slots": 40,
+      "top3": 30
+    }
+  },
+  "qwen": {
+    "all": {
+      "first": 6,
+      "slots": 120,
+      "top3": 12
+    },
+    "automation": {
+      "first": 0,
+      "slots": 40,
+      "top3": 1
+    },
+    "coding": {
+      "first": 6,
+      "slots": 40,
+      "top3": 10
+    },
+    "science": {
+      "first": 0,
+      "slots": 40,
+      "top3": 1
+    }
+  },
+  "small": {
+    "all": {
+      "first": 31,
+      "slots": 120,
+      "top3": 52
+    },
+    "automation": {
+      "first": 9,
+      "slots": 40,
+      "top3": 11
+    },
+    "coding": {
+      "first": 10,
+      "slots": 40,
+      "top3": 19
+    },
+    "science": {
+      "first": 12,
+      "slots": 40,
+      "top3": 22
+    }
+  }
+}

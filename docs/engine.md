@@ -84,3 +84,30 @@ pass `--head` for truncation detection. A party with write access to both the
 log and its pin can replace history. The journal is local plaintext. Use a
 private owner directory. Do not expose its filesystem or the privileged Python
 objects to a model. Replay only folds recorded events and never reruns effects.
+
+
+## Portable inspection
+
+An owner can export an entire journal to a new file.
+
+```sh
+freerun snapshot work/batch/run.sqlite work/batch.frlog
+freerun inspect work/batch.frlog
+freerun replay work/batch.frlog --branch batch
+```
+
+A `.frlog` contains a header and one canonical JSON record per line. The reader
+checks ordering, row digests, the chain, the record count and the declared head.
+It constructs a private, disposable SQLite database and folds the records.
+It never instantiates a live session or invokes tools, providers or model code.
+Keep the expected head in a separate trusted location. For the public
+development fixture the following command checks the recorded head.
+
+```sh
+freerun replay examples/failed.frlog --branch b1 \
+  --head e182dd20bb81db7518f09734b153ef09c74b87e59d8cf3bbe399d68ddb6f2d13
+```
+
+Both the HTML view and the portable log include all inputs, local notes, tool
+results and recorded failures. These exports are for the task owner. Distribute
+only examples that were made entirely from approved public data.

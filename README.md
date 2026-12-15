@@ -20,13 +20,17 @@ key or network connection is needed to run the examples.
 
 ```sh
 python -m pip install .
+freerun replay examples/failed.frlog --branch b1
 freerun recover work/pipeline results/freehand/tolerant.json
 freerun replay work/pipeline/run.sqlite --branch pipeline
 freerun inspect work/pipeline/run.sqlite --html work/pipeline.html
 ```
 
-The first command after installation reads the recorded input and output as
-data. It reconstructs the pipeline using two Python tools. It never executes
+The first replay opens an original [development journal](examples/failed.frlog).
+Branch `b1` verified three functions before a fourth failed.
+
+The recovery command reads the recorded pipeline input and output as data.
+It reconstructs the pipeline using two Python tools. It never executes
 the model's shell text. Expect the repaired list `[-1, 0, 3, 11, 20]`, two
 `dependency changed` rejections and a new list that includes 8.
 
