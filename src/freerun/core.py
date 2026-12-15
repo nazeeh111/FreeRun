@@ -222,6 +222,7 @@ class Session:
             "inputs": s["inputs"],
             "context": b["context"],
             "bindings": bindings,
+            "references": {k: b["bindings"][k] for k in bindings},
             "stale": stale,
             "active": s["active"],
             "role": b["role"],
