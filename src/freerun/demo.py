@@ -1,6 +1,7 @@
 """Offline example with a separate provider database and a lost acknowledgement."""
 
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 from .core import Effect, Session, Tool
@@ -47,7 +48,7 @@ def provider(path):
     """A provider accepting one stable operation ID. Its connection never enters a snapshot."""
 
     def send(key, payload):
-        with sqlite3.connect(path) as db:
+        with closing(sqlite3.connect(path)) as db, db:
             db.execute(
                 "CREATE TABLE IF NOT EXISTS deliveries(key TEXT PRIMARY KEY, data TEXT)"
             )
@@ -55,7 +56,7 @@ def provider(path):
         raise TimeoutError("provider committed before acknowledgement")
 
     def lookup(key, payload):
-        with sqlite3.connect(path) as db:
+        with closing(sqlite3.connect(path)) as db, db:
             row = db.execute(
                 "SELECT data FROM deliveries WHERE key=?", (key,)
             ).fetchone()
@@ -113,7 +114,7 @@ def demo(directory):
     readback = resumed.step({"op": "reconcile", "name": "notify"})
     resumed.step({"op": "finish", "take": ["total", "grouped"]})
     final = resumed.view()
-    with sqlite3.connect(target) as db:
+    with closing(sqlite3.connect(target)) as db, db:
         count = db.execute("SELECT count(*) FROM deliveries").fetchone()[0]
     return {
         "failed": replay(path, "batch")["branch"]["status"],

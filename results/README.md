@@ -40,6 +40,16 @@ released pass bits.
    separate analysis by scorer reports null for an unreachable point and
    omits an interval if even one resample would require extrapolation.
 
+The [journal audit](run/journals.json) comes from a separate readback of
+all 21,600 original attempt journals. We compared the starting task, grants,
+budget, terminal state, chosen programs, actions and charges. We also checked
+the 6,480 upstream sessions against the model and tool counters in their
+runtime records. The readback covers 508,560 events and took 444.6 wall
+seconds of task checks, including 53.6 seconds of CPU time. This work took
+place after the campaign and incurred no inference fees. The public command
+below recomputes the aggregate and the digest of the ordered journal heads
+from the archive. Full original readback requires the worker files.
+
 ## Read the columns
 
 | Column | Meaning |
@@ -78,6 +88,7 @@ minutes on a CPU.
 python -m analysis.audit results/run
 python -m analysis.decisions results/run
 python -m analysis.evidence
+python -m analysis.journals
 python -m analysis.recount
 mkdir -p work
 python -m analysis.alignment results/run > work/alignment.json

@@ -3,6 +3,7 @@ import sqlite3
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from dataclasses import replace
 from pathlib import Path
 
@@ -218,7 +219,7 @@ class Tests(unittest.TestCase):
         r.step(CALC)
         with self.assertRaises(Corrupt):
             replay(self.path, expected_head=head)
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("UPDATE records SET body='{}' WHERE n=2")
         with self.assertRaises(Corrupt):
             r.view()
@@ -295,7 +296,7 @@ class Tests(unittest.TestCase):
 
     def test_malformed_body(self):
         r = self.create()
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("UPDATE records SET body='[]' WHERE n=1")
         with self.assertRaisesRegex(Corrupt, "bad body at 1"):
             r.view()
