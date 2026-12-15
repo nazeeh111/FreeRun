@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>FreeRun · Execution inspector</title>
+<style>
+:root{--ink:#162627;--muted:#586861;--faint:#64756e;--line:#d8e0da;--paper:#fafbf8;--panel:white;--soft:#f0f4ef;--accent:#006b5c;--tint:#e0f4ed;--red:#aa4131;--orange:#8b5b14;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{width:min(1440px,100%);margin:auto;padding-inline:clamp(16px,4vw,64px)}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+header>div,.line,.controls,.brand,.legend,.item,.headline,.tabbar{display:flex;align-items:center;gap:12px}
+header>div{min-height:64px}
+h1,h2,h3,p{margin:0}
+h1{font-weight:550;font-size:clamp(23px,2.2vw,32px);line-height:1.24;letter-spacing:-.5px;overflow-wrap:anywhere}
+h2{font-size:16px;font-weight:600;line-height:1.4}
+h3{font-size:13px;font-weight:500;color:var(--muted)}
+b,strong{font-weight:600}
+header b{font-size:19px;letter-spacing:-.4px}
+.brand{gap:8px}
+.mark{color:var(--accent)}
+.muted{color:var(--muted)}
+.hash,.mono,time,code,pre{font-family:var(--mono);font-size:12px}
+.hash{color:var(--muted);overflow-wrap:anywhere}
+.push{margin-left:auto}
+.headline{align-items:center;justify-content:space-between;padding-block:32px;gap:40px}
+.title{flex:1;min-width:0}
+#task{max-height:156px;overflow:auto}
+#summary{margin-top:8px;color:var(--muted)}
+.budget{width:min(26%,280px)}
+.budget strong{font-size:22px;font-weight:550}
+.meter{background:#dae5de;position:relative;overflow:hidden;height:8px;border-radius:3px;margin:8px 0}
+.meter div{height:100%;background:var(--accent)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
+.tabbar{min-height:64px;padding:12px 20px;justify-content:space-between;flex-wrap:wrap}
+.controls{gap:4px}
+button,select,input{color:inherit;background:var(--panel);font:inherit;min-height:32px;border-radius:6px;border:1px solid #cad4cc;padding:4px 8px}
+button,select,summary{cursor:pointer}
+button:hover,select:hover{background:var(--soft)}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #298472;outline-offset:2px}
+.controls button{display:grid;place-items:center;min-width:32px;padding:4px}
+.controls svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#where{margin-inline:8px;min-width:72px;text-align:center}
+.legend{font-size:12px;color:var(--muted);gap:16px;flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;display:block;border-radius:50%}
+.legend .verify{background:var(--accent)}
+.legend .reuse{border:2px solid var(--accent);border-radius:2px;transform:rotate(45deg)}
+.legend .reject{border:2px solid var(--red);background:#ffe9df}
+.overview{padding:0 20px 16px;display:grid;grid-template-columns:minmax(72px,11%) 1fr}
+#lanes{overflow:auto;max-height:240px;position:relative;padding-bottom:8px}
+#labels{padding-top:8px;overflow:hidden;max-height:232px}
+.lane{font:13px/44px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:12px}
+#track{position:relative;isolation:isolate}
+#rails{position:absolute;width:100%;height:100%;z-index:-1;inset:0}
+.point{position:absolute;transform:translate(-50%,-50%);width:28px;height:32px;border:0;background:transparent;display:grid;place-items:center;padding:0}
+.point:hover{background:transparent}
+.point:before{content:"";display:block;height:10px;width:10px;border-radius:50%;background:#90a69d;border:2px solid white;box-shadow:0 0 0 1px #90a69d}
+.point.verify:before{background:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.point.reuse:before{border-radius:2px;transform:rotate(45deg);background:white;border:2px solid var(--accent);box-shadow:none;width:12px;height:12px}
+.point.reject:before{background:#ffeae5;box-shadow:none;border:2px solid var(--red)}
+.point.warn:before{background:#fdd491;box-shadow:0 0 0 1px var(--orange)}
+.point[aria-pressed=true]:after,.point:hover:after{content:"";position:absolute;inset:2px 0;border-radius:50%;border:2px solid var(--accent)}
+.point.reject[aria-pressed=true]:after{border-color:var(--red)}
+#cursor{position:absolute;top:0;width:1px;bottom:0;z-index:-2;background:#9dbcb2}
+#ticks{position:absolute;bottom:0;width:100%;height:20px;color:var(--muted);font:11px/20px var(--mono)}
+#ticks span{position:absolute;transform:translateX(-50%)}
+.workspace{display:grid;grid-template-columns:minmax(400px,1.15fr) minmax(340px,1fr);gap:16px;margin:16px 0 32px}
+.filters{display:flex;gap:8px;min-width:0;flex-wrap:wrap}
+.filters select{max-width:148px;font-size:13px}
+.table-head,.entry{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(64px,20%) 44px;gap:8px;align-items:center;padding:0 20px}
+.table-head{font-size:12px;color:var(--muted);background:var(--soft);height:36px}
+.table-head span:last-child,.entry span:last-child{text-align:right}
+#list{overflow-y:auto;height:480px;scrollbar-width:thin}
+.entry{width:100%;border:0;min-height:44px;border-radius:0;text-align:left;border-bottom:1px solid #edf0ed}
+.entry .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entry[aria-pressed=true]{background:var(--tint);box-shadow:inset 3px 0 var(--accent)}
+.entry .name:before{content:"";display:inline-block;width:7px;height:7px;margin-right:8px;vertical-align:2px;border-radius:50%;background:#90a69d}
+.entry.reject .name:before{background:var(--red)}
+.entry.reuse .name:before,.entry.verify .name:before{background:var(--accent)}
+.entry.reuse .name:before{transform:rotate(45deg);border-radius:1px}
+.entry.warn .name:before{background:#ba7719}
+.entry .mono{color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.empty{padding:20px;color:var(--muted)}
+#detail{padding:20px;overflow:auto;max-height:580px}
+#detail h2{font-weight:550;font-size:23px;overflow-wrap:anywhere;letter-spacing:-.3px}
+#detail .line{margin-bottom:12px}
+#reason{color:var(--muted);margin:8px 0 20px;overflow-wrap:anywhere}
+#detail h3{margin:16px 0 8px}
+#detail .numbers{display:grid;grid-template-columns:repeat(3,1fr);padding:12px 0;gap:12px;border-block:1px solid var(--line)}
+.numbers div{display:grid;gap:4px}
+.numbers span{font-size:12px;color:var(--muted)}
+.numbers b{font-size:17px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.numbers div:last-child b{font:14px/25px var(--mono)}
+pre{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);padding:16px;border-radius:8px;line-height:1.55;margin:0}
+#links{display:flex;flex-wrap:wrap;gap:8px}
+#links button{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--accent)}
+#links:not(:empty){margin-top:16px}
+details{border-top:1px solid var(--line);margin-top:20px;padding-top:12px}
+summary{font-size:13px;color:var(--muted)}
+details pre{margin-top:12px}
+footer{color:var(--faint);font-size:12px;padding-bottom:24px;overflow-wrap:anywhere}
+@media(max-width:900px){.workspace{grid-template-columns:1fr 1fr}.table-head,.entry{grid-template-columns:28px minmax(0,1fr) 36px;padding:0 12px}.entry span:nth-child(3),.table-head span:nth-child(3){display:none}.tabbar{gap:8px;padding:12px}.brand+span{display:none}.overview{grid-template-columns:76px 1fr;padding-inline:12px}.legend{order:3;width:100%}#detail{padding:16px}.budget{width:30%}}
+@media(max-width:680px){.workspace{grid-template-columns:1fr}.headline{display:block;padding-block:20px}.budget{width:100%;margin-top:12px}.meter{margin-bottom:0}.controls{gap:4px}#where{min-width:52px;margin-inline:0}#list{height:208px}#detail{max-height:none}.table-head,.entry{grid-template-columns:28px minmax(0,1fr) 68px 36px}.entry span:nth-child(3),.table-head span:nth-child(3){display:block}.legend{gap:12px}.filters select{max-width:116px}.hash{font-size:11px}header>div{min-height:52px}.filters{gap:4px}}
+</style>
+<header><div><div class="brand"><svg aria-hidden="true" class="mark" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M3 8h21M7 8c7 0 5 12 12 12h5"/><circle cx="21" cy="8" r="3" fill="white"/><circle cx="21" cy="20" r="3" fill="currentColor"/></svg><b>FreeRun</b></div><span class="muted">/ &nbsp; Execution inspector</span><span id="head" class="push hash"></span></div></header>
+<main>
+<div class="headline"><div class="title"><h1 id="task"></h1><p id="summary"></p></div><div class="budget"><div class="line"><strong id="balance"></strong><span class="muted push">units spent</span></div><div class="meter"><div id="fill"></div></div></div></div>
+<section class="panel" aria-label="Branch timeline">
+<div class="tabbar"><h2>Branch history</h2><div class="legend"><span><i class="verify"></i>Verified</span><span><i class="reuse"></i>Reused</span><span><i class="reject"></i>Failed or rejected</span></div>
+<div class="controls"><button id="prev" title="Previous event" aria-label="Previous event"><svg viewBox="0 0 16 16"><path d="m10 3-5 5 5 5"/></svg></button><span id="where" class="mono"></span><button id="next" title="Next event" aria-label="Next event"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button></div></div>
+<div class="overview"><div id="labels"></div><div id="lanes"><div id="track"><svg id="rails" aria-hidden="true"></svg><div id="cursor"></div><div id="ticks"></div></div></div></div>
+</section>
+<div class="workspace">
+<section class="panel"><div class="tabbar"><h2 id="count">Events</h2><div class="filters"><select id="branch" aria-label="Filter by branch"><option value="">All branches</option></select><select id="category" aria-label="Filter by outcome"><option value="">All events</option><option value="reject">Failures</option><option value="reuse">Imports</option><option value="effect">Effects</option><option value="verify">Verified</option></select></div></div>
+<div class="table-head"><span>No.</span><span>Event</span><span>Branch</span><span>Units</span></div><div id="list"></div></section>
+<section class="panel" id="detail" aria-live="polite"><div class="line"><span class="mono muted" id="step"></span><span class="push hash" id="sha"></span></div>
+<h2 id="title"></h2><p id="reason"></p>
+<div class="numbers"><div><span>Charged</span><b id="charge"></b></div><div><span>Left after step</span><b id="left"></b></div><div><span>Branch</span><b id="active"></b></div></div>
+<div id="links"></div><h3 id="value-title">Record</h3><pre id="value"></pre>
+<details><summary>Raw event and hashes</summary><pre id="raw"></pre></details>
+</section>
+<section hidden class="panel empty" id="no-selection">Select a different branch or event filter to see a record</section></div>
+<footer>Offline replay · Chain verified on export · Use the left and right arrow keys to step through the visible events</footer>
+</main>
+<script id="journal" type="application/json">[{"at":"1797294951787392000","branch":"main","cost":0,"kind":"start","n":1,"prev":"0000000000000000000000000000000000000000000000000000000000000000","request":null,"result":{"inputs":{"rows":[{"count":7,"zone":"east"},{"count":4,"zone":"west"},{"count":5,"zone":"east"}]},"policy":{"budget":30,"effects":{"notify":"4b603fc847fc28ad8d68b5c8fb9a39ae4607112d645084e42eed14c27fa66b6b"},"instructions":"Total the current batch by zone and acknowledge receipt once.","mode":"free","roles":[],"tools":{"overall":{"cost":1,"description":"Sum the values in the grouped binding.","revision":"v1","sources":[]},"totals":{"cost":2,"description":"Sum integer counts by zone from rows.","revision":"v1","sources":["rows"]}}}},"sha":"7fc2e0f6987463fc219cee357ca1de950875531f4c013fca48e42c36f5b5aca6"},{"at":"1797294951840630000","branch":"main","cost":1,"kind":"checkpoint","n":2,"prev":"7fc2e0f6987463fc219cee357ca1de950875531f4c013fca48e42c36f5b5aca6","request":{"name":"clean","op":"checkpoint"},"result":{},"sha":"f0f9799ece1cd7491408d8acb00d19598c503665f21f41bceefcc765b1159e1d"},{"at":"1797294951842972000","branch":"main","cost":1,"kind":"fork","n":3,"prev":"f0f9799ece1cd7491408d8acb00d19598c503665f21f41bceefcc765b1159e1d","request":{"from":"clean","name":"batch","op":"fork"},"result":{"active":"batch","source":"main"},"sha":"187244a5c4b6ec7cd63e9c3ad32bf3b52ac4d0d37af0bd80853a6b51428bf377"},{"at":"1797294952010394000","branch":"batch","cost":4,"kind":"dispatch","n":4,"prev":"187244a5c4b6ec7cd63e9c3ad32bf3b52ac4d0d37af0bd80853a6b51428bf377","request":{"as":"grouped","op":"call","tool":"totals"},"result":{"checks":1,"tool_cost":2},"sha":"730772d29361c96d07fe77971fa73c00cdaf5c014c13a142655b196585b15383"},{"at":"1797294952014464000","branch":"batch","cost":0,"kind":"verified","n":5,"prev":"730772d29361c96d07fe77971fa73c00cdaf5c014c13a142655b196585b15383","request":{"as":"grouped","op":"call","tool":"totals"},"result":{"artifact":{"args":{},"contract":{"cost":2,"description":"Sum integer counts by zone from rows.","revision":"v1","sources":["rows"]},"dependencies":{"rows":"5526505f2c717374048191ce510a778413255cad23bbeef77a2168569b6074ab"},"parents":{},"tool":"totals","value":{"east":12,"west":4}},"id":"a6132ae4921ef5f94f3577bd7361e706cdb936195aa80904260344b6618b84a8"},"sha":"5f1dcc72ef843affe112df7254edfa8cc20f09f0a55bb8d49dfe19e6f0ab7617"},{"at":"1797294952020437000","branch":"batch","cost":3,"kind":"dispatch","n":6,"prev":"5f1dcc72ef843affe112df7254edfa8cc20f09f0a55bb8d49dfe19e6f0ab7617","request":{"as":"total","op":"call","tool":"overall","uses":["missing"]},"result":{"checks":1,"tool_cost":1},"sha":"8957c0a8b1e3ab5e85da5133e0c4186aa83b8bd9d468496839cad1e0b9d3a872"},{"at":"1797294952022749000","branch":"batch","cost":0,"kind":"rejected","n":7,"prev":"8957c0a8b1e3ab5e85da5133e0c4186aa83b8bd9d468496839cad1e0b9d3a872","request":{"as":"total","op":"call","tool":"overall","uses":["missing"]},"result":{"error":"invalid parent"},"sha":"1b307beeb2d0165b6b71a494454adf5b02f692f4118b685400e456fdc2e2b7e9"},{"at":"1797294952034851000","branch":"batch","cost":1,"kind":"fail","n":8,"prev":"1b307beeb2d0165b6b71a494454adf5b02f692f4118b685400e456fdc2e2b7e9","request":{"note":"Cannot complete the downstream step","op":"fail"},"result":{"next":"main"},"sha":"9ca5f2f135a6bf7b68603d3d419359c04257f91c367869920c28684423778506"},{"at":"1797294952043265000","branch":"main","cost":2,"kind":"validation","n":9,"prev":"9ca5f2f135a6bf7b68603d3d419359c04257f91c367869920c28684423778506","request":{"as":"grouped","id":"a6132ae4921ef5f94f3577bd7361e706cdb936195aa80904260344b6618b84a8","op":"reuse"},"result":{"checks":1},"sha":"22e71bdc3cc61aac65519abe81bb4f66c6793901772d8b9182c98262e48dba27"},{"at":"1797294952052847000","branch":"main","cost":0,"kind":"reuse","n":10,"prev":"22e71bdc3cc61aac65519abe81bb4f66c6793901772d8b9182c98262e48dba27","request":{"as":"grouped","id":"a6132ae4921ef5f94f3577bd7361e706cdb936195aa80904260344b6618b84a8","op":"reuse"},"result":{"id":"a6132ae4921ef5f94f3577bd7361e706cdb936195aa80904260344b6618b84a8","origins":["batch"]},"sha":"1f4fe7a9c72c07e758e45f340a13b1d112cb1b8d21eeba93dec53fd8005734a3"},{"at":"1797294952067257000","branch":"main","cost":3,"kind":"dispatch","n":11,"prev":"1f4fe7a9c72c07e758e45f340a13b1d112cb1b8d21eeba93dec53fd8005734a3","request":{"as":"total","op":"call","tool":"overall","uses":["grouped"]},"result":{"checks":1,"tool_cost":1},"sha":"66a718cac9eea944c87b9dc85e5b9da626b773622b5e68c8c063fc3253bbe33e"},{"at":"1797294952070937000","branch":"main","cost":0,"kind":"verified","n":12,"prev":"66a718cac9eea944c87b9dc85e5b9da626b773622b5e68c8c063fc3253bbe33e","request":{"as":"total","op":"call","tool":"overall","uses":["grouped"]},"result":{"artifact":{"args":{},"contract":{"cost":1,"description":"Sum the values in the grouped binding.","revision":"v1","sources":[]},"dependencies":{},"parents":{"grouped":"a6132ae4921ef5f94f3577bd7361e706cdb936195aa80904260344b6618b84a8"},"tool":"overall","value":16},"id":"e0af8dd7adf6341530054ab4836a65b2160b8e4a6eea878a156a6a85b2f608e5"},"sha":"3b26d56170684511695fbc89a229f4962f6bb12eebd17833050503e11e7302a1"},{"at":"1797294952082358000","branch":"main","cost":0,"kind":"input","n":13,"prev":"3b26d56170684511695fbc89a229f4962f6bb12eebd17833050503e11e7302a1","request":{"name":"rows","value":[{"count":7,"zone":"east"},{"count":4,"zone":"west"},{"count":5,"zone":"east"},{"count":2,"zone":"west"}]},"result":null,"sha":"11a6733df2844b19cd1cb405b814777134db9a8024491122c0c062c2a5a79688"},{"at":"1797294952087713000","branch":"main","cost":1,"kind":"rejected","n":14,"prev":"11a6733df2844b19cd1cb405b814777134db9a8024491122c0c062c2a5a79688","request":{"as":"grouped","id":"a6132ae4921ef5f94f3577bd7361e706cdb936195aa80904260344b6618b84a8","op":"reuse"},"result":{"error":"dependency changed"},"sha":"8e41b6b6a6f0495059ba3e287ce6b4d6501a0c281780455c5f0ef1983551026d"},{"at":"1797294952096244000","branch":"main","cost":1,"kind":"rejected","n":15,"prev":"8e41b6b6a6f0495059ba3e287ce6b4d6501a0c281780455c5f0ef1983551026d","request":{"as":"total","id":"e0af8dd7adf6341530054ab4836a65b2160b8e4a6eea878a156a6a85b2f608e5","op":"reuse"},"result":{"error":"dependency changed"},"sha":"8dc458a0c846f89379e013fe9d26a2001f9b8555c607918edf60fa7c1beb40a8"},{"at":"1797294952098309000","branch":"main","cost":4,"kind":"dispatch","n":16,"prev":"8dc458a0c846f89379e013fe9d26a2001f9b8555c607918edf60fa7c1beb40a8","request":{"as":"grouped","op":"call","tool":"totals"},"result":{"checks":1,"tool_cost":2},"sha":"11d47b491b9509acf7e065f11f1a0e809718cf074761083ab9458cbab1712d45"},{"at":"1797294952102285000","branch":"main","cost":0,"kind":"verified","n":17,"prev":"11d47b491b9509acf7e065f11f1a0e809718cf074761083ab9458cbab1712d45","request":{"as":"grouped","op":"call","tool":"totals"},"result":{"artifact":{"args":{},"contract":{"cost":2,"description":"Sum integer counts by zone from rows.","revision":"v1","sources":["rows"]},"dependencies":{"rows":"cbb42b0075d892fe217602aedb8a33537d2a9f46801f746fa96f323dcd2420bf"},"parents":{},"tool":"totals","value":{"east":12,"west":6}},"id":"a57c5577cd4588c831acb18b67fdb27435eba525863f614915b98dbff4c379e2"},"sha":"0d994cc57acfbde549b1b9ed0461b7e8a511ee178667d04a4802731a887459fd"},{"at":"1797294952352798000","branch":"main","cost":3,"kind":"dispatch","n":18,"prev":"0d994cc57acfbde549b1b9ed0461b7e8a511ee178667d04a4802731a887459fd","request":{"as":"total","op":"call","tool":"overall","uses":["grouped"]},"result":{"checks":1,"tool_cost":1},"sha":"b36ad6b5ab9d1eeb46a6fdd59eb638a4cce6fbf0888242ded3a39c4eeb127994"},{"at":"1797294952371856000","branch":"main","cost":0,"kind":"verified","n":19,"prev":"b36ad6b5ab9d1eeb46a6fdd59eb638a4cce6fbf0888242ded3a39c4eeb127994","request":{"as":"total","op":"call","tool":"overall","uses":["grouped"]},"result":{"artifact":{"args":{},"contract":{"cost":1,"description":"Sum the values in the grouped binding.","revision":"v1","sources":[]},"dependencies":{},"parents":{"grouped":"a57c5577cd4588c831acb18b67fdb27435eba525863f614915b98dbff4c379e2"},"tool":"overall","value":18},"id":"c07bdc4f91d08c0a6c14d3e1df1f7937458d8c33bef789824f4ef6305cd1408c"},"sha":"c1ad7bdbd5733684fd4f05961daea30f7cb9700d6533413120507b6eb1232a1b"},{"at":"1797294952384889000","branch":"main","cost":1,"kind":"intent","n":20,"prev":"c1ad7bdbd5733684fd4f05961daea30f7cb9700d6533413120507b6eb1232a1b","request":{"name":"notify","op":"effect"},"result":{"status":"unknown"},"sha":"f44c751ae30891602ab8f8ea98bd27a9e274f8ad8bcf246f610bcf151084ccb2"},{"at":"1797294952399987000","branch":"main","cost":0,"kind":"receipt","n":21,"prev":"f44c751ae30891602ab8f8ea98bd27a9e274f8ad8bcf246f610bcf151084ccb2","request":{"name":"notify","op":"effect"},"result":{"status":"unknown"},"sha":"47556e8771a619f5bdead9d0da7205a7be05089fc439c92def47783732af07af"},{"at":"1797294952404396000","branch":"main","cost":1,"kind":"duplicate","n":22,"prev":"47556e8771a619f5bdead9d0da7205a7be05089fc439c92def47783732af07af","request":{"name":"notify","op":"effect"},"result":{"status":"unknown"},"sha":"cf295e7d00bcf06c686fcbeae5813ed3c4ae1045a2bc6ddf7be1a071ed09075e"},{"at":"1797294952417286000","branch":"main","cost":1,"kind":"lookup","n":23,"prev":"cf295e7d00bcf06c686fcbeae5813ed3c4ae1045a2bc6ddf7be1a071ed09075e","request":{"name":"notify","op":"reconcile"},"result":null,"sha":"e49490719ba4ca45a12fdd7600bf7016306f02be86a92fa2d17c968ae6979a4a"},{"at":"1797294952432484000","branch":"main","cost":0,"kind":"receipt","n":24,"prev":"e49490719ba4ca45a12fdd7600bf7016306f02be86a92fa2d17c968ae6979a4a","request":{"name":"notify","op":"reconcile"},"result":{"status":"confirmed"},"sha":"f761bc5827aa8b856ad3216eb25ff83a203f40ae1dca1597baa3c0ffdfd81fd0"},{"at":"1797294952437115000","branch":"main","cost":3,"kind":"validation","n":25,"prev":"f761bc5827aa8b856ad3216eb25ff83a203f40ae1dca1597baa3c0ffdfd81fd0","request":{"op":"finish","take":["total","grouped"]},"result":{"checks":2},"sha":"6b15b237f25343fa5e27100b8e80a52a884cd61ffe4a7254186ad11daf20cc93"},{"at":"1797294952447345000","branch":"main","cost":0,"kind":"finish","n":26,"prev":"6b15b237f25343fa5e27100b8e80a52a884cd61ffe4a7254186ad11daf20cc93","request":{"op":"finish","take":["total","grouped"]},"result":{"answer":null,"artifacts":{"grouped":"a57c5577cd4588c831acb18b67fdb27435eba525863f614915b98dbff4c379e2","total":"c07bdc4f91d08c0a6c14d3e1df1f7937458d8c33bef789824f4ef6305cd1408c"}},"sha":"0108a870a96f68cb1aaa5aeac69dd5342f401ef2b8b69212adb4bd53ea8b6414"}]</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const events=JSON.parse($("journal").textContent);
+const policy=events[0].result.policy;
+const names={start:"Task opened",checkpoint:"Checkpoint saved",fork:"Branch started",switch:"Switched branch",delegate:"Work delegated",return:"Delegate returned",model:"Model called",dispatch:"Tool dispatched",verified:"Artifact verified",fail:"Branch failed",input:"Input changed",validation:"Checks reserved",reuse:"Artifact reused",rejected:"Request rejected",intent:"Dispatch recorded",duplicate:"Duplicate suppressed",lookup:"Status requested",receipt:"Status recorded",finish:"Task finished",context:"Context replaced"};
+const effects=new Set(["intent","duplicate","receipt","lookup"]);
+const classes=e=>e.kind==="verified"?"verify":e.kind==="reuse"?"reuse":e.kind==="fail"||e.kind==="rejected"?"reject":e.kind==="input"||e.result?.status==="unknown"?"warn":"";
+const plural=(n,w)=>n+" "+w+(n===1?"":"s");
+const rows=new Map(),points=new Map(),starts=new Map([["main",0]]),checkpoints=new Map(),artifacts=new Map();
+let spent=0, selected=-1, visible=[];
+const totals=events.map((e,i)=>{
+  if(["fork","delegate"].includes(e.kind))starts.set(e.request.name,i);
+  if(e.kind==="checkpoint")checkpoints.set(e.request.name,i);
+  if(e.kind==="verified"){if(!artifacts.has(e.result.id))artifacts.set(e.result.id,[]);artifacts.get(e.result.id).push(i)}
+  return spent+=e.cost;
+});
+const branches=[...starts.keys()];
+const create=(tag,text,cls)=>{const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;return el};
+const short=s=>s.slice(0,12);
+const num=i=>String(i+1).padStart(2,"0");
+const label=e=>names[e.kind]+(e.kind==="receipt"?" · "+e.result.status:"");
+$("task").textContent=policy.instructions;
+for(const option of Array.from($("category").options)){
+  if(option.value&&!events.some(e=>option.value==="effect"?effects.has(e.kind):classes(e)===option.value))option.disabled=true;
+}
+$("head").textContent="Run "+short(events.at(-1).sha);
+$("summary").textContent=[plural(events.length,"event"),branches.length+" "+(branches.length===1?"branch":"branches"),plural(artifacts.size,"artifact"),events.at(-1).kind==="finish"?"Finished":"Recorded"].join("  ·  ");
+$("balance").textContent=spent+" / "+policy.budget;
+$("fill").style.width=100*spent/policy.budget+"%";
+const pad=100/events.length/2, x=i=>pad+100*i/events.length, y=name=>30+44*branches.indexOf(name);
+const height=44*branches.length+32;
+$("track").style.minWidth=events.length*30+"px";
+$("track").style.height=height+"px";
+function rail(tag,props) {
+  const shape=document.createElementNS("http://www.w3.org/2000/svg",tag);
+  for(const [k,v] of Object.entries(props))shape.setAttribute(k,v);
+  $("rails").append(shape);
+}
+function draw(){
+  const width=$("track").clientWidth, at=i=>x(i)*width/100;
+  $("rails").replaceChildren();
+  for(const branch of branches){
+    const first=starts.get(branch),last=events.findLastIndex(e=>e.branch===branch);
+    const end=last<first?first:last;
+    const a=at(first),b=at(end),h=y(branch);
+    rail("line",{x1:a,x2:b,y1:h,y2:h,stroke:"#b2c4bb","stroke-width":2});
+    if(first){
+      const e=events[first],src=checkpoints.get(e.request.from)??first,sy=y(events[src].branch),sx=at(src);
+      rail("path",{d:"M "+sx+" "+sy+" C "+(sx+16)+" "+sy+" "+(a-16)+" "+h+" "+a+" "+h,fill:"none",stroke:"#92afa2","stroke-width":2});
+    }
+  }
+  events.forEach((e,i)=>{
+    if(e.kind!=="reuse")return;
+    const src=artifacts.get(e.result.id)?.findLast(j=>j<i);
+    if(src===undefined||events[src].branch===e.branch)return;
+    const sx=at(src),sy=y(events[src].branch),ex=at(i),ey=y(e.branch);
+    rail("path",{d:"M "+sx+" "+sy+" C "+(sx+32)+" "+sy+" "+(ex-32)+" "+ey+" "+ex+" "+ey,fill:"none",stroke:"#008873","stroke-width":2,"stroke-dasharray":"4 4"});
+  });
+}
+for(const b of branches){
+  $("branch").add(new Option(b,b));
+  const t=create("div",b,"lane");t.title=b;$("labels").append(t)
+}
+$("lanes").onscroll=()=>$("labels").scrollTop=$("lanes").scrollTop;
+events.forEach((e,i)=>{
+  const point=create("button","","point "+classes(e));point.style.left=x(i)+"%";point.style.top=y(e.branch)+"px";
+  point.title=num(i)+" · "+e.branch+" · "+label(e);point.setAttribute("aria-label",point.title);
+  point.onclick=()=>jump(i);points.set(i,point);$("track").append(point);
+  if(i%5===0){const t=create("span",num(i));t.style.left=x(i)+"%";$("ticks").append(t)}
+});
+new ResizeObserver(draw).observe($("track"));draw();
+function describe(e) {
+  const q=e.request||{},r=e.result||{};
+  switch(e.kind){
+    case "start":return "The owner fixed the original instructions, permissions and budget.";
+    case "checkpoint":return "Saved "+q.name+" with local notes and verified binding references.";
+    case "fork":return "Opened "+q.name+" from "+q.from+". Spending and external actions remain shared.";
+    case "fail":return q.note||"This branch closed. Its verified artifacts remain available.";
+    case "return":return q.note||"Control returned to another open branch.";
+    case "verified":return "The "+r.artifact.tool+" checker accepted "+q.as+". Its source digests and parent IDs are recorded.";
+    case "validation":return "Reserved "+plural(r.checks,"check")+" before "+q.op+". An interruption keeps this charge.";
+    case "reuse":return "Rechecked "+q.as+" from "+r.origins.join(", ")+" and bound it to "+e.branch+".";
+    case "input":return "The owner refreshed "+q.name+" for every branch. Results depending on the old value must be recomputed.";
+    case "dispatch":return "Reserved the cost of "+q.tool+" and its verifier before execution.";
+    case "rejected":return r.error==="dependency changed"?"A source no longer matches the saved digest. The artifact was rejected.":r.error;
+    case "intent":return "The intent is durable. The external outcome is still unknown.";
+    case "duplicate":return "An intent for "+q.name+" already exists. No second request was sent.";
+    case "lookup":return "Asked the provider for the status of "+q.name+" without sending it again.";
+    case "receipt":return r.status==="confirmed"?"The provider confirmed "+q.name+".":"The outcome remains uncertain. Only a status lookup can resolve it.";
+    case "finish":return "The model stopped and selected "+plural(Object.keys(r.artifacts).length,"artifact")+".";
+    default:return "Recorded in the shared journal.";
+  }
+}
+function select(i){
+  const e=events[i],idx=visible.indexOf(i);
+  if(!e||idx<0)return;
+  $("detail").hidden=false;$("no-selection").hidden=true;$("cursor").hidden=false;
+  if(selected>=0){points.get(selected).setAttribute("aria-pressed","false");rows.get(selected)?.setAttribute("aria-pressed","false")}
+  selected=i;
+  const point=points.get(i),row=rows.get(i);
+  point.setAttribute("aria-pressed","true");row.setAttribute("aria-pressed","true");
+  $("cursor").style.left=x(i)+"%";
+  $("where").textContent=num(i)+" / "+events.length;
+  $("prev").disabled=idx===0;$("next").disabled=idx===visible.length-1;
+  $("step").textContent="Event "+num(i);$("sha").textContent=short(e.sha);
+  $("title").textContent=label(e);$("reason").textContent=describe(e);
+  $("charge").textContent=e.cost;$("left").textContent=policy.budget-totals[i];$("active").textContent=e.branch;$("active").title=e.branch;
+  const q=e.request||{},r=e.result||{},id=r.id||q.id;
+  const src=artifacts.get(id)?.findLast(j=>j<=i);
+  $("links").replaceChildren();
+  function link(name,j){
+    if(j===undefined||j<0||j===i)return;
+    const btn=create("button",name+" · "+num(j)+" ↗");btn.onclick=()=>jump(j);$("links").append(btn)
+  }
+  if(src!==undefined) link("Source",src);
+  if(q.from)link("Checkpoint",checkpoints.get(q.from));
+  if(e.kind==="finish")for(const [k,v] of Object.entries(r.artifacts))link(k,artifacts.get(v)?.findLast(j=>j<i));
+  if(e.kind==="rejected"&&r.error==="dependency changed")link("Input changed",events.findLastIndex((v,n)=>n<i&&v.kind==="input"));
+  let value=q.op?{request:q,result:r}:r,heading="Record";
+  if(src!==undefined){value=events[src].result.artifact.value;heading="Artifact value"}
+  if(e.kind==="input"){value=q.value;heading="Updated input"}
+  if(e.kind==="finish"){value={answer:r.answer,outputs:Object.fromEntries(Object.entries(r.artifacts).map(([k,ref])=>[k,events[artifacts.get(ref)[0]].result.artifact.value]))};heading="Selected output"}
+  $("value-title").textContent=heading;$("value").textContent=JSON.stringify(value,null,2);
+  $("raw").textContent=JSON.stringify(e,null,2);$("detail").scrollTop=0;
+  const list=$("list"),lanes=$("lanes");
+  const a=row.getBoundingClientRect(),b=list.getBoundingClientRect();
+  if(a.top<b.top||a.bottom>b.bottom)list.scrollTop+=a.top-b.top-list.clientHeight/2+22;
+  if(point.offsetLeft<lanes.scrollLeft+12||point.offsetLeft>lanes.scrollLeft+lanes.clientWidth-12)lanes.scrollLeft=point.offsetLeft-lanes.clientWidth/2;
+  if(point.offsetTop<lanes.scrollTop+12||point.offsetTop>lanes.scrollTop+lanes.clientHeight-12)lanes.scrollTop=point.offsetTop-lanes.clientHeight/2;
+}
+function jump(i){if(!visible.includes(i)){$("branch").value="";$("category").value="";filter(i)}else select(i)}
+function filter(preferred){
+  const cat=$("category").value,br=$("branch").value;
+  visible=[];rows.clear();$("list").replaceChildren();
+  events.forEach((e,i)=>{
+    if(br&&br!==e.branch||cat&&(cat==="effect"?!effects.has(e.kind):classes(e)!==cat))return;
+    const btn=create("button","","entry "+classes(e));
+    btn.append(create("span",num(i),"mono"),create("span",label(e),"name"),create("span",e.branch,"mono"),create("span",e.cost,"mono"));
+    btn.title=e.branch+" · "+label(e);btn.onclick=()=>select(i);rows.set(i,btn);visible.push(i);$("list").append(btn)
+  });
+  $("count").textContent="Events ("+visible.length+")";
+  if(visible.length)select(visible.includes(preferred)?preferred:visible[0]);
+  else{
+    $("list").append(create("p","No matching events","empty"));$("next").disabled=$("prev").disabled=true;
+    $("where").textContent="0 / "+events.length;
+    if(selected>=0)points.get(selected).setAttribute("aria-pressed","false");
+    selected=-1;$("detail").hidden=true;$("no-selection").hidden=false;$("cursor").hidden=true;
+  }
+}
+function shift(d){const at=visible.indexOf(selected)+d;if(at>=0&&at<visible.length)select(visible[at])}
+$("prev").onclick=()=>shift(-1);$("next").onclick=()=>shift(1);
+$("branch").onchange=$("category").onchange=()=>filter(selected);
+document.addEventListener("keydown",e=>{if(e.target.tagName==="SELECT"||e.altKey||e.metaKey||e.ctrlKey)return;if(["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();shift(e.key==="ArrowLeft"?-1:1)}});
+const initial=events.findIndex(e=>e.kind==="reuse");
+filter(initial>=0?initial:events.length-1);
+</script>
+</html>

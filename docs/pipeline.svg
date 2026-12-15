@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="362" viewBox="0 0 1120 362" role="img" aria-labelledby="label desc">
+<title id="label">Recovering the useful part of a failed pipeline</title>
+<desc id="desc">The sort succeeded but the first deduplication lost 3 and 20. A second attempt reuses the verified sort and retains both. A new input invalidates that sort, so the last run rebuilds it and includes 8.</desc>
+<rect width="1120" height="362" rx="16" fill="#f6f8f4"/>
+<style>
+text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:20px;fill:#122c2b}
+.label{font-size:18px;font-weight:600}
+.mono{font-family:Menlo,Consolas,monospace;font-size:17px}
+.muted{fill:#5b6d66;font-size:16px}
+.ok{fill:#006b5c}
+.err{fill:#a4372d}
+</style>
+<g fill="none" stroke-linecap="round">
+<path d="M38 132H1082M38 232H1082" stroke="#d8e0d9"/>
+<path d="M224 83H754M224 182H754M224 281H754" stroke="#95aba1" stroke-width="3"/>
+<path d="M331 83C384 83 350 182 433 182" stroke="#007867" stroke-dasharray="5 7" stroke-width="3"/>
+<path d="M429 176l8 6-8 6" stroke="#007867" stroke-width="3"/>
+<path d="M748 77l8 6-8 6M748 176l8 6-8 6M748 275l8 6-8 6" stroke="#95aba1" stroke-width="3"/>
+</g>
+<g class="label">
+<text x="38" y="76" class="label">Failed branch</text><text x="38" y="102" class="muted">IDs repeated</text>
+<text x="38" y="175" class="label">Repair</text><text x="38" y="201" class="muted">Same input</text>
+<text x="38" y="274" class="label">Recompute</text><text x="38" y="300" class="muted">ID 8 added</text>
+</g>
+<g fill="#fff" stroke="#627d71" stroke-width="3"><circle cx="224" cy="83" r="6"/><circle cx="224" cy="182" r="6"/><circle cx="224" cy="281" r="6"/></g>
+<g fill="#007867" stroke="#f6f8f4" stroke-width="4"><circle cx="331" cy="83" r="11"/><circle cx="594" cy="182" r="11"/><circle cx="594" cy="281" r="11"/></g>
+<g fill="#f6f8f4" stroke="#007867" stroke-width="3"><path d="M441 171l11 11-11 11-11-11z"/></g>
+<g fill="#fbe6df" stroke="#b34132" stroke-width="2.5"><circle cx="594" cy="83" r="11"/><circle cx="331" cy="281" r="11"/></g>
+<path d="M590 79l8 8m-8 0 8-8M327 277l8 8m-8 0 8-8" stroke="#a4372d" stroke-width="2.5" stroke-linecap="round"/>
+<g text-anchor="middle">
+<text class="ok label" x="331" y="56">Sort verified</text>
+<text class="mono err" x="594" y="56">uniq -u</text>
+<text class="ok label" x="441" y="214">Reused sort</text>
+<text class="mono ok" x="594" y="155">uniq</text>
+<text class="err label" x="331" y="254">Stale sort</text>
+<text class="ok label" x="594" y="254">Sort + deduplicate</text>
+</g>
+<g>
+<text class="mono" x="786" y="76">−1  0  11</text><text class="muted err" x="786" y="102">Lost 3 and 20</text>
+<text class="mono" x="786" y="175">−1  0  3  11  20</text><text class="muted ok" x="786" y="201">Every distinct ID restored</text>
+<text class="mono" x="786" y="274">−1  0  3  8  11  20</text><text class="muted ok" x="786" y="300">New input included</text>
+</g>
+</svg>

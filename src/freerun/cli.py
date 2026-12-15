@@ -17,6 +17,11 @@ def main(argv=None):
     sub.add_parser(
         "demo", help="run an offline failure and recovery scenario"
     ).add_argument("directory")
+    recovery = sub.add_parser(
+        "recover", help="reconstruct and repair the recorded numeric pipeline"
+    )
+    recovery.add_argument("directory")
+    recovery.add_argument("trace", type=Path)
     start = sub.add_parser("start", help="create a journal from a public JSON task")
     start.add_argument("path")
     start.add_argument("task", type=Path)
@@ -29,6 +34,9 @@ def main(argv=None):
     inspect = sub.add_parser("inspect", help="verify and display an execution timeline")
     inspect.add_argument("path")
     inspect.add_argument("--head")
+    inspect.add_argument(
+        "--html", type=Path, help="save a standalone sensitive copy of all events"
+    )
     play = sub.add_parser("replay", help="reconstruct a branch offline")
     play.add_argument("path")
     play.add_argument("--branch")
@@ -37,6 +45,10 @@ def main(argv=None):
     try:
         if a.command == "demo":
             result = demo(a.directory)
+        elif a.command == "recover":
+            from .recovery import recover
+
+            result = recover(a.directory, a.trace)
         elif a.command == "start":
             task = json.loads(a.task.read_text())
             result = Session.create(
@@ -67,6 +79,12 @@ def main(argv=None):
             result = replay(a.path, a.branch, expected_head=a.head)
         else:
             data = replay(a.path, expected_head=a.head)
+            if a.html:
+                from .inspector import export
+
+                export(data, a.html)
+                print(f"Wrote {len(data['events'])} verified events to {a.html}")
+                return 0
             s = data["state"]
             print(
                 f"{s['status']}   {s['spent']}/{s['policy']['budget']} units   {data['head']}"
