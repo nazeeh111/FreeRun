@@ -150,3 +150,36 @@ before the Qwen task block. It caches prompt prefixes and records readouts
 after every clause. No hidden cases or expected programs enter those calls.
 This is a structured prediction comparison. It does not test whether a chat
 model spontaneously decides to branch.
+
+## Verify the model inputs
+
+```sh
+python -m analysis.materialize
+python -m analysis.calibrate --refit
+python -m analysis.diagnostics
+```
+
+The first command reconstructs the readout table from the 240 recorded
+eight-way logits and checks the prompt digests, option order, weights and
+decoder identity. The second regenerates the lexical parameters and measures
+exact first-choice accuracy on development slots. The last recomputes the
+position diagnostic from 12 saved probes.
+
+The two heads matched the reference opcode pair in 66 of 120 development
+slots for Lex64, 105 for Lex128, and 6 for the restricted Qwen readout.
+In 236 of 240 clause readouts Qwen favored A or H. A post-hoc diagnostic
+used the third canonical operation in each of the six option lists. Each
+query ran in a fresh process with the original list and again with its order
+reversed. All six original choices matched the cached top choices. In every
+pair the selected position stayed fixed, even though the correct letter moved
+from C to F. No result from this diagnostic changed the table or its uses in
+the comparison. Treat this as evidence about one readout protocol.
+
+To repeat the diagnostic with the exact binary and weights used to create
+the original table, run the following in the source directory. The binary
+digest is checked because this is a cache consistency test. For a separate
+build, generate and pin a separate table in a scratch copy first.
+
+```sh
+python -m analysis.check_positions work/decoder "$MODEL" work/positions.jsonl
+```

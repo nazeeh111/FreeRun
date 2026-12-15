@@ -1,0 +1,23 @@
+{
+  "cold_agreement": 6,
+  "cold_checks": 6,
+  "cold_max_logit_change": 0.21582790000000074,
+  "correct_across_both_orders": 0,
+  "original_endpoint_choices": 236,
+  "original_readouts": 240,
+  "original_top_position": {
+    "A": 177,
+    "B": 0,
+    "C": 0,
+    "D": 1,
+    "E": 3,
+    "F": 0,
+    "G": 0,
+    "H": 59
+  },
+  "probe_count": 12,
+  "probe_fees_usd": 0,
+  "probe_seconds": 845.9779318330984,
+  "probe_tokens": 1328,
+  "same_position_after_reversal": 6
+}
