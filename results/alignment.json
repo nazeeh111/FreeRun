@@ -1,0 +1,44 @@
+{
+  "48": {
+    "blocks": 1080,
+    "both_pass": 326,
+    "certified": 437,
+    "certified_over_cap": 106,
+    "certified_single_win": 93,
+    "cheaper_single_both_pass": 326,
+    "extra_complete": 42,
+    "extra_sweep": 184,
+    "extra_verified": 39,
+    "single_complete": 501,
+    "single_win": 129,
+    "single_win_other_public_complete": 0
+  },
+  "96": {
+    "blocks": 1080,
+    "both_pass": 485,
+    "certified": 524,
+    "certified_over_cap": 66,
+    "certified_single_win": 56,
+    "cheaper_single_both_pass": 485,
+    "extra_complete": 63,
+    "extra_sweep": 257,
+    "extra_verified": 55,
+    "single_complete": 660,
+    "single_win": 106,
+    "single_win_other_public_complete": 0
+  },
+  "all": {
+    "blocks": 2160,
+    "both_pass": 811,
+    "certified": 961,
+    "certified_over_cap": 172,
+    "certified_single_win": 149,
+    "cheaper_single_both_pass": 811,
+    "extra_complete": 105,
+    "extra_sweep": 441,
+    "extra_verified": 94,
+    "single_complete": 1161,
+    "single_win": 235,
+    "single_win_other_public_complete": 0
+  }
+}

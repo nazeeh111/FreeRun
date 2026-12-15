@@ -4,7 +4,7 @@ Use Python 3.12 for the study. The project CLI and the finite policies require
 only the standard library at runtime. The analysis uses NumPy 2.3.5. Git and
 a POSIX environment are needed for the pinned Freehand runtime. The release
 contains the trained lexical weights, cached language model readouts and
-two synthetic journals. The GGUF, third-party code, full journal collection,
+selected synthetic journals. The GGUF, third-party code, full journal collection,
 private test generators, answer keys and grader inputs stay outside the release.
 
 ## Replay a decision locally
@@ -151,6 +151,22 @@ ended without producing the file. The third parser accepted a JSON call. It
 ran the command and the model declared success, but the independent output
 check failed. The pipeline retained only IDs appearing exactly once. Treat
 these three changing configurations as a development trace.
+
+After setting up the upstream checkout above, replay all three runs in fresh
+temporary directories with the recorded decoder responses.
+
+```sh
+python -m bench.replay_freehand
+```
+
+This command exercises the pinned runtime and the original parser. It allows
+only the exact file transformation printed in the tolerant trace. It checks
+the input, actual file contents, tool count, stopping status and prompts.
+All four prompt digests must match. The second tolerant prompt includes the
+time spent in the shell and the elapsed time of the first model turn. The
+comparison restores the two original clock readings after execution. It
+leaves the runtime's clock untouched. This checks the use of the recorded
+responses. Regenerating the responses themselves requires the model.
 
 To regenerate scores or run this file task, obtain the exact Qwen3-0.6B GGUF
 whose SHA-256 is

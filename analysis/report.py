@@ -225,7 +225,7 @@ def comparisons(rows):
 
 def csvfile(path, rows):
     with path.open("w", newline="") as f:
-        out = csv.DictWriter(f, fieldnames=list(rows[0]))
+        out = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")
         out.writeheader()
         out.writerows(rows)
 
