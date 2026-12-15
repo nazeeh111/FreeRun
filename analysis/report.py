@@ -13,6 +13,7 @@ import numpy as np
 from bench.campaign import ARMS, BASE, BUDGETS, TIERS, hashfile, read
 
 from .audit import load_locked, need, record_id
+from .costs import accounting
 
 SEEDS = (31, 53, 89)
 DRAWS = 10000
@@ -188,6 +189,12 @@ def comparisons(rows):
                     "any3": sum(any(s) for s in triple.values()) / len(triple),
                     "all3": sum(all(s) for s in triple.values()) / len(triple),
                     "mean_units": totals["spent"] / n,
+                    "total_charged": sum(
+                        r.get("charged_units", r["spent"]) for r in cells
+                    ),
+                    "interruption_units": sum(
+                        r.get("interrupted_units", 0) for r in cells
+                    ),
                     "mean_ms": totals["elapsed_ns"] / 1e6 / n,
                     "median_ms": float(np.median([r["elapsed_ns"] for r in cells]))
                     / 1e6,
@@ -224,7 +231,18 @@ def csvfile(path, rows):
 
 
 def run(base, out):
+    grading = read(base / "grading.json")
+    need(
+        grading["selection_lock"] == hashfile(base / "selection-lock.json"),
+        "wrong selection digest",
+    )
+    need(
+        grading["inputs_commitment"] == hashfile(BASE / "data" / "commitments.json"),
+        "wrong grader commitment",
+    )
+    need(grading["agreements"] == grading["rows"] == 19440, "second grader disagrees")
     grades = read(base / "grades.json")
+    need(sum(grades.values()) == grading["verified"], "changed pass count")
     need(
         hashfile(base / "grades.json") == read(base / "grading.json")["sha256"],
         "grader digest changed",
@@ -259,12 +277,14 @@ def run(base, out):
                 examples.setdefault(label, {k: block[a][k] for k in AXES[:-1]})
     need(not grades and len(rows) == 19440, "incomplete score join")
     out.mkdir(parents=True, exist_ok=True)
+    overhead = accounting(rows)
     csvfile(out / "jobs.csv", rows)
     levels, effects = comparisons(rows)
     csvfile(out / "completion.csv", levels)
     csvfile(out / "contrasts.csv", effects)
     summary = {
         "jobs": len(rows),
+        "operational_charges": overhead,
         "totals": {k: sum(r[k] for r in rows) for k in SUMS},
         "selector": dict(Counter(r["route"] for r in rows if r["arm"] == "choice")),
         "examples": examples,

@@ -111,3 +111,14 @@ freerun replay examples/failed.frlog --branch b1 \
 Both the HTML view and the portable log include all inputs, local notes, tool
 results and recorded failures. These exports are for the task owner. Distribute
 only examples that were made entirely from approved public data.
+
+### Static receipts
+
+Use `freerun inspect work/batch.frlog --svg work/batch.svg` to produce a
+script-free receipt with action names, short IDs and the balance after each
+step. An adjacent reservation and result share a row. A pending dispatch is
+never labeled as a verified output. The exported figure omits free-form
+notes, task input values and model answers. Branch names, aliases, digest
+prefixes and result status remain visible. Review them before sharing.
+
+![Receipt showing three reused functions across two failed branches and a completed export](../examples/failed.svg)

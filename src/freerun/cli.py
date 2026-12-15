@@ -35,7 +35,11 @@ def main(argv=None):
     inspect = sub.add_parser("inspect", help="verify and display an execution timeline")
     inspect.add_argument("path")
     inspect.add_argument("--head")
-    inspect.add_argument(
+    formats = inspect.add_mutually_exclusive_group()
+    formats.add_argument(
+        "--svg", type=Path, help="save a static branch and cost receipt"
+    )
+    formats.add_argument(
         "--html", type=Path, help="save a standalone sensitive copy of all events"
     )
     dump = sub.add_parser(
@@ -88,6 +92,12 @@ def main(argv=None):
             result = read_record(a.path, a.branch, expected_head=a.head)
         else:
             data = read_record(a.path, expected_head=a.head)
+            if a.svg:
+                from .receipt import export as export_receipt
+
+                export_receipt(data, a.svg)
+                print(f"Wrote {len(data['events'])} verified events to {a.svg}")
+                return 0
             if a.html:
                 from .inspector import export
 

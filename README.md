@@ -27,7 +27,10 @@ freerun inspect work/pipeline/run.sqlite --html work/pipeline.html
 ```
 
 The first replay opens an original [development journal](examples/failed.frlog).
-Branch `b1` verified three functions before a fourth failed.
+Branch `b1` verified three functions before a fourth failed. The
+[static receipt](examples/failed.svg) follows those same three artifact IDs
+through both subsequent branches. Regenerate it with
+`freerun inspect examples/failed.frlog --svg work/receipt.svg` after creating `work`.
 
 The recovery command reads the recorded pipeline input and output as data.
 It reconstructs the pipeline using two Python tools. It never executes
