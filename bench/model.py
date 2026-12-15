@@ -1,5 +1,6 @@
 """A learned two-head lexical policy over executable two-op programs."""
 
+import itertools
 import json
 import math
 import random
@@ -9,7 +10,6 @@ from pathlib import Path
 
 from .domain import DOMAINS
 from .generate import describe, dump, split_codes
-import itertools
 
 TIERS = {"small": 32, "medium": 64, "large": 128}
 
@@ -57,6 +57,9 @@ def scores(task, weights):
         parts = slot["spec"].split(" then ")
         logits = []
         for part, head in zip(parts, weights[task["domain"]], strict=True):
+            if weights.get("scorer") == "qwen3":
+                logits.append(logsoftmax(head[part]))
+                continue
             feats = [f for f in features(part) if f in head]
             logits.append(
                 logsoftmax([sum(head[f][j] for f in feats) for j in range(8)])

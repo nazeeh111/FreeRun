@@ -246,9 +246,12 @@ def one(root, task, arm, weights, seed, cap, selector=None):
     reconstruction = replay(path)
     s = reconstruction["state"]
     final = [None] * len(task["slots"])
-    if s["status"] != "finished":
-        raise RuntimeError("policy did not finish")
-    for ref in s["final"]["artifacts"].values():
+    status = s["status"]
+    if status == "open" and s["spent"] >= cap:
+        status = "expired"
+    if status not in {"finished", "failed", "expired"}:
+        raise RuntimeError("infrastructure interruption before termination")
+    for ref in (s["final"] or {"artifacts": {}})["artifacts"].values():
         a = s["artifacts"][ref]["value"]
         final[a["slot"]] = a["code"]
     compact = history(reconstruction["events"])
@@ -258,6 +261,7 @@ def one(root, task, arm, weights, seed, cap, selector=None):
     ):
         raise RuntimeError("accounting mismatch")
     return {
+        "terminal": status,
         "route": policy.route,
         "stratum": stratum(policy.logits),
         "cap": cap,

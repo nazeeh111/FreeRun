@@ -1,8 +1,8 @@
 """A finite, executable, two-instruction language. No evaluation of source strings."""
 
+import itertools
 import math
 import statistics
-import itertools
 
 DOMAINS = ("coding", "science", "automation")
 
