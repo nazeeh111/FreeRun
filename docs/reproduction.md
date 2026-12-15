@@ -124,6 +124,22 @@ proposal even if someone has recomputed the affected row's checksum. It
 checks the published history for consistency with the policies. The compact
 records alone cannot prove which machine produced a run.
 
+### Interpreting single-attempt wins
+
+As a supplementary descriptive check, `analysis.alignment` tests a sufficient
+condition for comparing costs under identical proposals. This check was added
+after the freeze. It does not change the estimand, selection or any submission.
+Start with a single attempt that passed all public examples. Its proposals
+for each slot must be an unbroken prefix of the unconstrained ranking, and
+no earlier rejected proposal can equal a code ultimately accepted elsewhere.
+Under these conditions, changing the order of slots cannot cause an accepted
+code to displace any probe. A sweep that takes more rounds than the cap
+permits must truncate exactly that sequence. For every qualifying pair, the
+script checks its observed prefix and predicts the exact export cost or the
+absence of a complete export. It withholds this explanation when the
+condition fails. This is a lower bound on how many single wins can be
+explained by branching overhead.
+
 ## Direct Freehand reproduction
 
 The [three local runs](../results/freehand/) are separate from the paired
