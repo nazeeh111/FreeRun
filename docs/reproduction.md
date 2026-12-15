@@ -3,8 +3,9 @@
 Use Python 3.12 for the study. The project CLI and the finite policies require
 only the standard library at runtime. The analysis uses NumPy 2.3.5. Git and
 a POSIX environment are needed for the pinned Freehand runtime. The release
-does not redistribute models, vendor code, original journals, secret test
-generators or grader inputs.
+contains the trained lexical weights, cached language model readouts and
+two synthetic journals. The GGUF, third-party code, full journal collection,
+private test generators, answer keys and grader inputs stay outside the release.
 
 ## Replay a decision locally
 
@@ -104,6 +105,24 @@ reconstructs the chosen answer, matches the common proposals and charges
 imports as full builds to recover the comparison arm. A priced action trace
 is independent of its timestamps. Compare task, tier, arm, seed, cap, program
 IDs, debits and branch logs across machines.
+
+### Check policy decisions from the public record
+
+Run the following against either a local lock or the published selection
+directory. This step requires neither Freehand nor a grader.
+
+```sh
+python -m analysis.decisions work/locked
+```
+
+The check verifies the source and weight fingerprints, replays the public
+compiler and prices each trace. It then reconstructs the observation used
+for each decision and reruns the frozen policy. A turn must match the
+recorded action, including the chosen program or receipt identifier. Both
+halves of a repeated run are checked. This procedure can detect a changed
+proposal even if someone has recomputed the affected row's checksum. It
+checks the published history for consistency with the policies. The compact
+records alone cannot prove which machine produced a run.
 
 ## Direct Freehand reproduction
 
