@@ -1,0 +1,45 @@
+\section{Resource use and interventions}
+The 21,600 completed attempts contain 282,365 decisions, including
+the unselected halves of repeated runs. We reconstructed every decision
+from the frozen policies, public inputs, seed and observed prefix. The
+21,600 initial rankings included cached lookups for Qwen. Across both
+Freehand arms the upstream runtime recorded 46,667 model calls and
+40,187 tool calls. Adaptive and chosen routes solved 39,789 assignment
+problems. Each policy decision includes its own local computation.
+
+\input{costs}
+
+\subhead{What the meter captured.}
+Decisions plus twice the builds plus the checks give 886,528 units.
+This includes 355,624 on 26,565 failed branches and 43,363 on discarded
+repeated attempts. No one edited a candidate decision. A worker was
+interrupted during a pure build in one choice job. It had reserved four
+units, with no recorded result or effect. After checking the prior 3,662
+completed jobs, we restarted just that job with the same configuration
+and first proposal. It used 29 units and exported nothing. The combined
+33 units stayed below 48. Including this extra
+decision, the totals were 282,366 decisions, 87,456 units for choice
+and 886,532 units overall.
+
+\subhead{Time and independent checks.}
+The three overlapping workers spanned 19,201.5 seconds, including a
+385.0 second interruption gap. Summed completed job times were 40,894.5
+wall seconds and 2,511.6 process CPU seconds. CPU time for the interrupted
+dispatch is unknown. Median Qwen job time fell from 2.69 to 0.28 seconds
+after restart. Host contention was uncontrolled. Clock comparisons are
+descriptive. Transfer spent fewer units than rebuild but took 2.33 versus
+2.21 wall seconds per job. Two grading implementations agreed on all
+19,440 outcomes. Grading and cross-checking took 33.4 and 63.5 seconds.
+
+\subhead{Preparation.}
+A development error in an event reducer cost 5,932 units on 154 jobs and
+50 on an unfinished job. We corrected it before freezing the policies.
+Those jobs and the 720 corrected jobs (28,130 units) accounted for 977.1
+completed job seconds plus 1.6 seconds between partial records. Twelve
+additional pilot attempts cost 346 units. Refitting the lexical scorers
+including the pilot took 48.1 seconds. The Qwen table used 26,750 prompt
+tokens, 17,946 cached, in 5,613.9 seconds. Twelve order probes used
+1,328 tokens in 846.0 seconds. The three direct Freehand sessions took
+905.8 seconds. All measured runs used local hardware with zero billed API
+fees. We did not meter electricity, depreciation, engineering labor or
+the host conversation.

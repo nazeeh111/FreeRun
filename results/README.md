@@ -84,6 +84,15 @@ outside the study. The 720-job development replay used 28,130 units, the
 The decoder setup check includes a failed backend load with unrecorded
 duration and a CPU probe. None of these results entered held-out selection.
 
+The [direct model receipt](direct-engine.json) is a separate demonstration
+of 12 prepaid decisions. Its 11 completed calls account for 6,976 prompt
+tokens including 3,980 cached, 704 generated tokens and 21,531.5 decode
+seconds. The fifth call was interrupted and its token use is unknown.
+Elapsed time was 22,772.5 seconds, including the interruption. The agent
+made no accepted action and returned no answer. Run `python -m analysis.direct`
+to [check this record](../docs/reproduction.md#direct-model-decisions-in-freerun).
+The interruption required one operational restart and no candidate edits.
+
 ## Check the published results
 
 Start at the repository root with Python 3.12 and [install the engine](../README.md#run-the-recovery). The selection and policy

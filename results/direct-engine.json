@@ -1,0 +1,255 @@
+{
+  "task": "Return the distinct integer IDs from text, in ascending order, one copy per ID. Give a JSON array as your answer or export the checked ids binding. Each line of text is a decimal integer.",
+  "input": "20\n3\n-1\n3\n0\n20\n11\n",
+  "weights": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+  "calls": [
+    {
+      "input_tokens": 634,
+      "cached": 0,
+      "output_tokens": 64,
+      "seconds": 3520.505565917003,
+      "prompt_sha256": "1aeb45f3e2ddb1e71c01dcb12afb8243d83bef6c42854a2c3e2986d33705092d",
+      "response_sha256": "6150c52dbd30da8c36d969de5e30ddb8161cf73d84002548fdd5b67b7b50047c"
+    },
+    {
+      "input_tokens": 635,
+      "cached": 443,
+      "output_tokens": 64,
+      "seconds": 3614.63365170802,
+      "prompt_sha256": "441fc10ec4f2815404c580106e1bc9901d1b02b08ab1090513a3e2e1952754e0",
+      "response_sha256": "6150c52dbd30da8c36d969de5e30ddb8161cf73d84002548fdd5b67b7b50047c"
+    },
+    {
+      "input_tokens": 635,
+      "cached": 443,
+      "output_tokens": 64,
+      "seconds": 3046.372039665992,
+      "prompt_sha256": "ebcb88b27e826e1f373179a40a23d00f7dc6750b5a282c4b7d9b3287f74def1c",
+      "response_sha256": "6150c52dbd30da8c36d969de5e30ddb8161cf73d84002548fdd5b67b7b50047c"
+    },
+    {
+      "input_tokens": 634,
+      "cached": 442,
+      "output_tokens": 64,
+      "seconds": 2016.5798436660261,
+      "prompt_sha256": "579135686b3a0337e4b1e059f60feb2fb6f90bc0979329e32dd2eaf7615afbf5",
+      "response_sha256": "6150c52dbd30da8c36d969de5e30ddb8161cf73d84002548fdd5b67b7b50047c"
+    },
+    {
+      "input_tokens": 634,
+      "cached": 0,
+      "output_tokens": 64,
+      "seconds": 925.913968791,
+      "prompt_sha256": "8af71996786e0e0861b0a9590ca71645508902020465f91b82c242807506e184",
+      "response_sha256": "6150c52dbd30da8c36d969de5e30ddb8161cf73d84002548fdd5b67b7b50047c"
+    },
+    {
+      "input_tokens": 634,
+      "cached": 442,
+      "output_tokens": 64,
+      "seconds": 1062.5175242920002,
+      "prompt_sha256": "ebc4e923542d477b2c3d998246052795f0f0e15725784e704d75d62a5b6e2332",
+      "response_sha256": "6150c52dbd30da8c36d969de5e30ddb8161cf73d84002548fdd5b67b7b50047c"
+    },
+    {
+      "input_tokens": 634,
+      "cached": 442,
+      "output_tokens": 64,
+      "seconds": 1449.4856467090003,
+      "prompt_sha256": "5779ba30a9d203a02354b8f08d563f33cfd95161007d4e91fd36c14ff95d8b4f",
+      "response_sha256": "6150c52dbd30da8c36d969de5e30ddb8161cf73d84002548fdd5b67b7b50047c"
+    },
+    {
+      "input_tokens": 634,
+      "cached": 442,
+      "output_tokens": 64,
+      "seconds": 1621.2277642910003,
+      "prompt_sha256": "6b23d7608380dd29f659c1f36a7d1d2c8e399ae2856440812b3d4bd90472655f",
+      "response_sha256": "6150c52dbd30da8c36d969de5e30ddb8161cf73d84002548fdd5b67b7b50047c"
+    },
+    {
+      "input_tokens": 634,
+      "cached": 442,
+      "output_tokens": 64,
+      "seconds": 1706.7680382090002,
+      "prompt_sha256": "083f254f655659cecd681d4ee501993cc3350889e38ed95b979936910a8ff859",
+      "response_sha256": "6150c52dbd30da8c36d969de5e30ddb8161cf73d84002548fdd5b67b7b50047c"
+    },
+    {
+      "input_tokens": 634,
+      "cached": 442,
+      "output_tokens": 64,
+      "seconds": 1528.6528309999994,
+      "prompt_sha256": "6c0c94e2a2207fd874e059965279a21f8bed6cbe6d926572afd7ec0657a36a9b",
+      "response_sha256": "6150c52dbd30da8c36d969de5e30ddb8161cf73d84002548fdd5b67b7b50047c"
+    },
+    {
+      "input_tokens": 634,
+      "cached": 442,
+      "output_tokens": 64,
+      "seconds": 1038.8828416249999,
+      "prompt_sha256": "566c426e6599d668b904677dcc99b57284d32d3d26b6a566ef4474832cbf5359",
+      "response_sha256": "db56659307836577c4132b32a957fe3280960862a6fc13f36393a3ad24af22ba"
+    }
+  ],
+  "head": "a2085a2c67ae3f32e86c1a3a94f5887ec17eaacddae1262b931809ae2c74fab7",
+  "events": [
+    {
+      "kind": "start",
+      "branch": "main",
+      "cost": 0,
+      "request": null
+    },
+    {
+      "kind": "model",
+      "branch": "main",
+      "cost": 1,
+      "request": null
+    },
+    {
+      "kind": "rejected",
+      "branch": "main",
+      "cost": 0,
+      "request": null
+    },
+    {
+      "kind": "model",
+      "branch": "main",
+      "cost": 1,
+      "request": null
+    },
+    {
+      "kind": "rejected",
+      "branch": "main",
+      "cost": 0,
+      "request": null
+    },
+    {
+      "kind": "model",
+      "branch": "main",
+      "cost": 1,
+      "request": null
+    },
+    {
+      "kind": "rejected",
+      "branch": "main",
+      "cost": 0,
+      "request": null
+    },
+    {
+      "kind": "model",
+      "branch": "main",
+      "cost": 1,
+      "request": null
+    },
+    {
+      "kind": "rejected",
+      "branch": "main",
+      "cost": 0,
+      "request": null
+    },
+    {
+      "kind": "model",
+      "branch": "main",
+      "cost": 1,
+      "request": null
+    },
+    {
+      "kind": "model",
+      "branch": "main",
+      "cost": 1,
+      "request": null
+    },
+    {
+      "kind": "rejected",
+      "branch": "main",
+      "cost": 0,
+      "request": null
+    },
+    {
+      "kind": "model",
+      "branch": "main",
+      "cost": 1,
+      "request": null
+    },
+    {
+      "kind": "rejected",
+      "branch": "main",
+      "cost": 0,
+      "request": null
+    },
+    {
+      "kind": "model",
+      "branch": "main",
+      "cost": 1,
+      "request": null
+    },
+    {
+      "kind": "rejected",
+      "branch": "main",
+      "cost": 0,
+      "request": null
+    },
+    {
+      "kind": "model",
+      "branch": "main",
+      "cost": 1,
+      "request": null
+    },
+    {
+      "kind": "rejected",
+      "branch": "main",
+      "cost": 0,
+      "request": null
+    },
+    {
+      "kind": "model",
+      "branch": "main",
+      "cost": 1,
+      "request": null
+    },
+    {
+      "kind": "rejected",
+      "branch": "main",
+      "cost": 0,
+      "request": null
+    },
+    {
+      "kind": "model",
+      "branch": "main",
+      "cost": 1,
+      "request": null
+    },
+    {
+      "kind": "rejected",
+      "branch": "main",
+      "cost": 0,
+      "request": null
+    },
+    {
+      "kind": "model",
+      "branch": "main",
+      "cost": 1,
+      "request": null
+    },
+    {
+      "kind": "rejected",
+      "branch": "main",
+      "cost": 0,
+      "request": null
+    }
+  ],
+  "cap": 12,
+  "remaining": 0,
+  "status": "no answer",
+  "verified": false,
+  "observed": null,
+  "human": 0,
+  "fees_usd": 0,
+  "elapsed_s": 22772.458306,
+  "completed_decode_s": 21531.53971587404,
+  "calls_without_usage": 1,
+  "resume_head": "ecc93980e701d0aaea621a2544dc716e7ddb1ddca774a49217723559d3c350b4",
+  "calls_before_restart": 4,
+  "last_process_s": 9334.888259
+}

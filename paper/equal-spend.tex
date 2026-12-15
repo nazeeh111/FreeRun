@@ -1,0 +1,46 @@
+\section{Equal average spending changes the comparison}
+The main experiment matched the opportunity to spend. The mean
+debits differed because policies stopped at different times. Transfer
+used 50.75 units per job, sequential retry 47.19 and repeated Freehand
+41.26. Would the advantage over retries persist if the constraint
+were on mean spending across many jobs?
+
+\subhead{An exploratory reweighting.}
+We asked this question after inspecting the results. Let $u_{ab}$ and
+$y_{ab}$ be the observed mean charge and pass fraction for policy $a$
+at cap $b$. Before seeing a task, assign cap 96 with probability $q_a$
+and cap 48 otherwise. Set $u^\star$ to transfer's mean under the
+original equal mix. For each restart policy the required probability
+and projected pass rate are
+\begin{align}
+ q_a&=\frac{u^\star-u_{a,48}}{u_{a,96}-u_{a,48}},\\
+ \tilde y_a&=(1-q_a)y_{a,48}+q_a y_{a,96}.
+\end{align}
+This calculation combines observed outcomes at two actual caps. It
+makes no assumption about a run at an intermediate cap. For each paired
+task bootstrap sample we re-estimated the target and every probability.
+All pooled probabilities lay in $[0,1]$ in all 10,000 draws. The analysis uses
+no new search or private selection among candidate answers.
+
+\input{mixtures}
+
+\subhead{Why the sign reverses.}
+At the lower cap, repeated Freehand spent only 21.43 units on average
+and passed 23.70\% of jobs. At the higher cap it spent 61.10 and passed
+46.76\%. Assigning the higher cap 73.9\% of the time would match
+transfer's average charge and project a 40.74\% pass rate. The
+corresponding transfer rate was 37.55\%. Over their entire common range
+of mean charges, 35.07 to 61.10 units, transfer's point estimate was
+lower. Its differences at the two endpoints were $-1.45$ and $-4.35$
+points. The difference is affine on this segment.
+
+Transfer still led rebuild by 5.32 points. The interval for its lead
+over sequential retry crossed zero. These allocations match a population
+mean. Individual caps differ. Deployment requires separate calibration.
+
+\subhead{Sensitivity to the workload.}
+Matching repeated Freehand to transfer separately within each scorer gave
+$-3.86$ points for Lex64 (interval $-6.90$ to $-0.79$) and $+14.36$
+for Lex128. In 159 of 10,000 Lex128 draws the target fell outside the
+available range, so we give no interval. For Qwen, the target of 62.56
+units exceeded the attainable 61.15. We did not extrapolate.

@@ -1,0 +1,60 @@
+\section{Selected outcomes}
+We ran 40 tasks in each of three domains with three scorers, two caps
+and search seeds 31, 53 and 89. Within each of the resulting 2,160
+blocks we ran every policy. We
+\href{https://github.com/nazeeh111/FreeRun/commit/847f8a3a67d7a1bad474ffc40a78bdf9cf346036}{published the selections}
+before grading. A pass $Y_{imbs}(a)$ requires all four programs selected
+by policy $a$ for task $i$, scorer $m$, cap $b$ and seed $s$ to match
+their targets on all 48 private inputs in that domain. We allowed absolute
+or relative error $10^{-9}$ for numerical results and required exact
+agreement otherwise. Incomplete submissions scored zero. In percentage
+points the paired estimator is
+\begin{equation}
+ \widehat\Delta(a,c) =
+ \frac{100}{120}\sum_{i=1}^{120}\frac{1}{18}\sum_{m,b,s}
+ \bigl(Y_{imbs}(a)-Y_{imbs}(c)\bigr).
+ \label{eq:estimate}
+\end{equation}
+We resampled tasks within domains 10,000 times (seed 16012), preserving
+all pairs, for 95\% percentile intervals. Only transfer minus rebuild
+is confirmatory.
+
+\input{overall}
+\input{paired}
+
+Transfer beat rebuild in 94 blocks across 54 tasks and lost none.
+Single beat transfer in 235 blocks and lost none. Freehand and single
+produced identical action traces in all 2,160 blocks.
+
+\clearpage
+\section{What changes with the scorer and budget?}
+\input{strata}
+Transfer gained 44 verified completions over rebuild under Lex64 and
+49 under Lex128. Only one gain came from the restricted Qwen readout.
+Its mean difference was 0.14 points (interval 0.00 to 0.42). Both sweep policies scored zero for Qwen at cap 48.
+Resampling these zeros cannot reveal an unseen success. Domain gains
+ranged from 2.92 to 5.28 points. These comparisons are descriptive.
+
+\input{budgets}
+Doubling the cap helped every policy. Repeated Freehand gained the most.
+At 24 units per attempt, a single rejected build costs four, leaving too
+little for the cheapest complete solution of 21. Realizing the any-of-three
+rates would require up to triple the budget and an oracle to pick a seed.
+
+\subhead{Exploration and price.}
+Broader sweeps alone cost 1.94 points against sequential retry.
+Checkpointing the accepted prefix recovered 3.80 points over rebuild
+(interval 2.64 to 5.09). Transfer's 0.56 point advantage over prefix was
+uncertain. Repricing imports at four reproduced the exact rebuild output
+and cost in every block. At three units there was still no additional
+completion. At most three slots can be accepted before a final sweep,
+so Eq.~\eqref{eq:price} gives $C_3(r)\geq23+15(r-1)$. A third sweep
+requires at least 53 units and a sixth at least 98. Neither fits its
+respective cap.
+
+\clearpage
+\input{mechanism}
+\clearpage
+\input{equal-spend}
+\clearpage
+\input{resources}

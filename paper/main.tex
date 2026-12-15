@@ -1,0 +1,318 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,footskip=24pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,microtype,xcolor}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={When is failed work worth keeping? Verified reuse under an execution budget},pdfauthor={}}
+\input{observations}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{2.5pt}
+\setlength{\abovedisplayskip}{8pt}
+\setlength{\belowdisplayskip}{8pt}
+\setlength{\emergencystretch}{1.5em}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\belowcaptionskip}{5pt}
+\setlength{\intextsep}{9pt plus 1pt minus 1pt}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\repo}[1]{\href{https://github.com/nazeeh111/FreeRun}{#1}}
+\newcommand{\rate}[1]{#1\%}
+\newcommand{\tabnote}[1]{\par\smallskip{\footnotesize\noindent #1\par}}
+\newcommand{\subhead}[1]{\par\medskip\noindent\textbf{#1}\enspace}
+\raggedbottom
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries When is failed work worth keeping?\par}
+\vspace{5pt}
+{\Large Verified reuse under an execution budget\par}
+\end{center}
+\vspace{2pt}
+\begin{abstract}
+A failed attempt can contain a correct intermediate computation. An agent
+can describe it to a successor, rebuild it, or transfer it after checking its
+dependencies. We separate these choices in an execution engine with a
+shared meter and a persistent record of effects. In 19,440 budgeted jobs on
+120 held-out program-synthesis tasks, we compare nine strategies under
+three fixed scorers and two spending limits. Our paired control shares
+program identities and failure information with the reuse policy. Only
+the charge and operation for recovering accepted work differ.
+\abstractfinding{}
+The comparison estimates the value of avoiding redundant computation in
+a finite language. A separate direct language-model run illustrates why
+a harness stop signal cannot establish completion.
+\end{abstract}
+
+\section{The decision after failure}
+Consider a file containing the IDs $20,3,-1,3,0,20,11$. A model asked
+to write all distinct IDs ran a numeric sort followed by
+\texttt{uniq -u}. The command exited successfully. The output contained
+only $-1,0,11$. The second operator removed \emph{every} occurrence of
+the two repeated IDs. Sorting the same data again would reproduce the
+useful part of the work without correcting the mistake.
+
+This failure poses two questions. How can a successor tell which part of
+a failed computation is still usable? When does the ability to import that
+part justify leaving the original attempt? The latter question needs a
+particularly strong control. If a new attempt is denied the identity of
+the old solution, a transfer also gives it information. If the original
+attempt receives a smaller budget, an apparent benefit can arise from
+paying for more trials.
+
+We contribute a runtime that separates copyable working state from a
+task's authority and history, a paired design that isolates verified
+transfer at a posted price, and a comparison with local repair and
+adaptive search. The same runtime permits an immediate answer. Branches
+are optional. A model can spend its entire budget without creating one.
+
+\subhead{Scope.}
+We study failure of an approach while some components meet a stated
+postcondition. A receipt for a public check is deliberately weaker than
+a final grade. This distinction lets us measure saved work and the
+gap between public acceptance and final correctness.
+
+\clearpage
+\section{An execution model for alternatives}
+The runtime, FreeRun, exposes a JSON observation and accepts one decision
+at a time. The owner supplies the task, permitted tools, optional model
+callbacks, fixed external operations and an integer budget $B$. The
+runtime presents the original instructions and remaining balance on every
+call. A model can replace its notes, invoke an available tool, delegate a
+goal, save or resume a branch, reuse an artifact, end a failed branch or
+finish the job. In single-attempt mode the tree operations are absent.
+Delegates run serially against the same meter.
+
+\subhead{Copy boundary.}
+A checkpoint contains a finite tree of JSON values and references to
+checked artifacts. A fork copies those values. It cannot copy a running
+process, open file, opaque object, provider handle or external effect.
+The owner retains the current input table, credentials, policy and event
+log. A fork taken after a source change cannot restore an old source.
+A branch's creator and the author of its starting checkpoint can differ.
+The inspector reconstructs both from the ledger.
+
+\subhead{Conditions for reuse.}
+An artifact $a$ records its producing tool contract $v_a$, arguments,
+parent identifiers $P_a$, output and a digest $d_{ak}$ for each declared
+source $k\in D_a$. Let $x_{tk}$ denote the owner's current version of
+that source and let $H$ be SHA-256 over canonical JSON. The import rule is
+\begin{align}
+ V_t(a) ={}& [H(a)=\operatorname{id}(a)]\, [v_a=v_t(a)]\,
+             \prod_{k\in D_a}[H(x_{tk})=d_{ak}] \notag\\
+ &{}\times\prod_{p\in P_a} V_t(p)\ \cdot\ C_a(x_t,P_a,a).
+ \label{eq:valid}
+\end{align}
+Brackets denote indicators. The owner-supplied checker $C_a$ sees only the
+declared sources, arguments, parent values and proposed output. The runtime
+checks each distinct node once per import or export. Ordinary reads check
+freshness and suppress stale bindings. A tool must declare any environment
+or random seed that affects its result. Undeclared inputs, dishonest checkers
+and claims copied into notes fall outside this guarantee.
+
+\subhead{Charges and evidence.}
+A serialized SQLite transaction reserves work before a tool, checker
+or embedded model callback runs. External clients are charged on action
+submission and must meter their own inference. For event $t$ with debit $c_t$ the invariant is
+\begin{equation}
+ S_t = S_{t-1}+c_t\leq B,\quad c_t\geq0,\qquad
+ h_t=H(\operatorname{encodeRecord}(h_{t-1},e_t)).
+ \label{eq:ledger}
+\end{equation}
+Here $e_t$ includes the sequence number, time, branch, request, result
+and charge. Interrupted reservations remain spent. A conflicting change
+during a pure call prevents accepting its stale result. Offline replay folds
+the events without executing callbacks. An independent head digest detects
+truncation. The owner remains responsible for access to both the log and
+the digest.
+
+\clearpage
+\section{Recovery in an actual file task}
+We ran the headless \texttt{Agent.run} loop from Microsoft's Freehand
+revision \href{https://github.com/microsoft/FreeHand/tree/a5e3ebefb17393649549ff855551e4fd74bccadc}{\texttt{a5e3ebef}}.
+The runtime prompt, editable transcript, usage meter and stop behavior
+come from upstream~\cite{freehand}. We replaced the network call with
+greedy CPU inference using \href{https://ollama.com/library/qwen3:0.6b/blobs/7f4030143c1c}{Qwen3-0.6B (Q4\_K\_M)}~\cite{qwen}.
+The working directory contained the seven IDs from Section~1. A hook
+restricted the shell to the small file-processing language needed for
+this task. The transcript machinery ran, but the restricted shell could
+not edit it. The model had up to three turns. We independently compared
+the output text with the sorted set of input integers and verified
+that the source text still matched the original.
+
+\begin{table}[ht]
+\centering\small
+\caption{Direct Freehand executions in development order. Input includes
+cached tokens. Each row used a fresh directory.}
+\label{tab:direct}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrl@{}}
+\toprule
+Adapter & Calls & Input & Cached & Output & Seconds & File check\\
+\midrule
+One-line format & 1 & 344 & 0 & 8 & 60.0 & Missing\\
+Strict tool tags & 1 & 423 & 0 & 29 & 299.5 & Missing\\
+Accept JSON too & 2 & 948 & 419 & 52 & 546.3 & Wrong IDs\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The first response named the transcript. The second contained an
+untagged JSON call. We retained both failures and amended the adapter
+to accept that syntax. In the third execution the tool ran once and the
+model declared completion. All three sessions ended with upstream status
+\texttt{done}. The checks in Table~\ref{tab:direct} rejected all three.
+These sequential adapter changes preclude treating the rows as repeated
+measurements under one configuration. This is a reproduction of the
+runtime on a small task, with no attempt to reproduce the published
+frontier scores.
+
+\subhead{Reconstructing the failed branch.}
+The original pipeline did not persist its intermediate stream. We
+re-executed its two stages as separate bounded functions, checked ordering
+and multiplicities after sorting, and compared the downstream failure
+with the recorded output. A scripted alternative kept one representative
+of each run and restored 3 and 20. Appending 8 invalidated both the sort
+and its descendant under Eq.~\eqref{eq:valid}. Rebuilding produced the
+six expected IDs. The reconstruction consumed 27 of 36 units. We do
+not attribute the repair to Qwen.
+
+\subhead{Direct model control in FreeRun.}
+In a separate trial Qwen received the same IDs, two tools and a peer role.
+It could answer immediately. All eleven completed responses hit the
+64-token limit and yielded no accepted action. Ten shared one response
+digest. The fifth call was interrupted after its debit. We resumed at
+the saved head with seven units left. The job exhausted all twelve units
+with no answer. Recorded usage was 6,976 input tokens (3,980 cached) and
+704 output tokens. The interrupted call's usage is unknown. Elapsed time
+was 22,772.5 seconds including the interruption.
+
+\subhead{When the outside world has changed.}
+In a separate demonstration a local provider committed a delivery and
+lost its acknowledgement. A durable intent bound a stable owner-defined
+key to one payload before dispatch. The reopened session suppressed a
+second send. Readback confirmed one delivery. If the crash precedes the
+send, this rule can leave an operation permanently unknown. Without a
+reliable provider lookup the runtime cannot infer success or safely
+guarantee delivery. This separates dispatch authority from evidence
+about the outcome, a distinction emphasized by Marla and
+Bhatnagar~\cite{permission}.
+
+\clearpage
+\section{Controlled program synthesis}
+We fix a bounded language so that the public evidence, task budget and
+final choice can be audited. Each task requests four distinct target
+functions. A slot specifies two operations verbally and supplies two
+input--output examples. The model proposes a program $8a+b$ with
+$a,b\in\{0,\ldots,7\}$. The interpreter executes the resulting function.
+When it passes both examples, the engine admits the program and output
+witnesses. The public checker compares the witnesses with the examples.
+The final evaluator receives only the selected programs.
+
+\begin{table}[ht]
+\centering\small
+\caption{Three languages. Each row describes one possible composition.
+Automation returns a plan in a local value.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Domain & First operation & Second operation\\
+\midrule
+Coding & Keep alphabetic characters & Count distinct symbols\\
+Scientific computing & Compute first differences & Root mean square\\
+Automation & Select refund events & Sum units per customer\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+In each domain, 38 opcode pairs are available for training, 10 for
+development and 16 for testing. Individual operations and paraphrases
+can recur across splits. We use 10 development and 40 test tasks per
+domain. Task draws are conditional on this grammar, with four pairs
+drawn without replacement within each library. No held-out reference
+assignments or private test inputs are supplied to the policies.
+
+\subhead{Scorers.}
+Lex64 and Lex128 use 64 and 128 training examples per domain. Separate
+eight-class linear softmax heads use unigram and bigram indicators for
+each clause. We train for 15 epochs by stochastic gradient descent. A
+32-example pilot was used for calibration only. For Qwen3-0.6B we
+restrict the next-token readout to eight option letters, one per
+canonical operation name. We materialize every clause of the public
+grammar before the Qwen block, including unused clauses. This costs 240
+readouts. A cache lookup replaces repeated inference on identical text.
+On the 120 public development slots, the top-ranked program matched
+the reference exactly 66 times for Lex64, 105 for Lex128 and 6 for Qwen.
+These are task-specific rankings, with no implication for general model
+strength.
+
+Let $\ell_i(j)$ be the sum of the two log probabilities for program $j$
+in slot $i$. Stochastic policies rank candidates by
+$\ell_i(j)+0.8\,G_{ij}$, with independent standard Gumbels and shared
+draws across paired arms. A failed proposal is excluded for that slot.
+Adaptive search recomputes the constrained optimum
+\begin{equation}
+ \hat z = \arg\max_{z\ {\rm injective}}\ \sum_{i\in U}\ell_i(z_i),\qquad z_i\notin F_i\cup A ,
+ \label{eq:assign}
+\end{equation}
+where $U$ contains unresolved slots, $F_i$ their rejections and $A$
+the accepted codes. It probes the least confident assigned slot first.
+Only the top $|U|$ available codes per slot are needed. At most $|U|-1$
+better ones can be occupied by other slots. This is exact for the stated
+objective conditional on public acceptances.
+
+\clearpage
+\section{What the paired comparison identifies}
+All nine policies have the same task, permitted compiler, public examples,
+weights and total cap within a block. A decision costs one unit. A build
+also reserves two units for running the examples and one check, for four
+units total. An import costs two, including its check. Exporting all four
+functions costs five. Checkpoint, fork and failure each cost one. These
+are posted tariffs. We measure actual execution time separately.
+
+\begin{table}[ht]
+\centering\small
+\caption{Decision rules fixed before testing. All select a single submission.}
+\label{tab:rules}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lp{0.74\linewidth}@{}}
+\toprule
+Policy & Behavior\\
+\midrule
+Single & Repair in place, left to right, retaining accepted slots.\\
+Freehand & Same policy and view in the upstream loop, with typed tool dispatch.\\
+Repeated & Two independent Freehand runs with equal half budgets. Prefer more accepted slots, then the earlier run.\\
+Retry & Restart at the first rejection. Keep feedback, rebuild known successes.\\
+Adaptive & Update Eq.~\eqref{eq:assign} after each response in one trajectory.\\
+Rebuild & Sweep every slot before restarting. Rebuild previously accepted programs by identity.\\
+Prefix & Checkpoint each affordable growth of the contiguous accepted prefix. Resume from the longest one.\\
+Transfer & Same sweeps as rebuild. Import accepted artifacts from failed branches.\\
+Choice & Select a route from budget and mean maximum slot probability using development outcomes.\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The single Freehand control replaces network inference and unrestricted
+shell dispatch with the common policy and tool. Its purpose is trace
+parity. In the other arms the engine directly accepts the same JSON
+actions. The choice policy maximizes completed development libraries
+and breaks ties by lower aggregate spending, then fixed route order.
+In 720 development jobs, adaptive search won this rule in each occupied
+confidence bin. An empty bin defaults to single. The choice arm therefore
+has limited ability to distinguish strategies.
+
+\subhead{A one-sided prediction.}
+If the same proposals first complete on sweep $r$, let $a_{j-1}$ be the
+number of accepted slots before sweep $j$, with $a_0=0$. Charging $p$
+for each imported slot gives
+\begin{equation}
+ C_p(r)=1+18(r-1)+22-(4-p)\sum_{j=1}^{r}a_{j-1}.
+ \label{eq:price}
+\end{equation}
+The first term pays for a base checkpoint. Each failed full sweep costs
+$1+16+1$ and a successful one costs $1+16+5$. At $p=4$, caps 48 and
+96 permit two and five sweeps. At $p=2$, the respective maxima are
+three and seven. At 48, only a permutation of first-acceptance rounds
+$(1,1,1,3)$ adds a completion. Transfer cannot lose to rebuild under
+these assumptions. Whether these opportunities occur and whether their
+outputs survive hidden grading remain empirical questions.
+
+\clearpage
+\input{results}
+\clearpage
+\input{discussion}
+\end{document}

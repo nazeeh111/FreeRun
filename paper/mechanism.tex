@@ -1,0 +1,57 @@
+\section{Tracing the advantage of a single attempt}
+Transfer imported at least one artifact in 1,340 of 2,160 blocks. In 441 it could afford more sweeps than
+rebuild. This produced 105 additional complete exports, 94 of which
+passed the final check. The remaining 11 illustrate the gap between an
+admissible receipt and a correct solution. Across all policies, 813 of
+8,900 complete exports failed the private checks. A library-level
+grade cannot tell us whether an imported or a new function failed.
+
+\subhead{The cost of leaving an attempt.}
+Suppose that each slot has a fixed sequence of fresh probes, a public
+pass is absorbing, and a continuous trajectory can retain every accepted
+value and rejection. If slot $i$ passes on probe $t_i$, the continuous
+policy can finish for $4\sum_i t_i+5$ units. Transfer makes the same
+fresh probes. In addition, it pays for a base checkpoint, $r$ forks,
+$r-1$ failures and every import, with $r=\max_i t_i$. Hence
+\begin{equation}
+ C_p(r)-\left(4\sum_i t_i+5\right)
+ =2r+p\sum_{j=1}^{r}a_{j-1}
+ =2r+p\sum_i(r-t_i).
+ \label{eq:overhead}
+\end{equation}
+An uneven distribution of work makes repeated imports expensive.
+The term $r-t_i$ counts how often an early success must be brought back.
+
+\subhead{Can probe order explain the difference?}
+Distinct-code constraints can change the stream. We applied a sufficient
+test, added after the protocol freeze and before grading. Each slot's
+single-attempt probes must form an unbroken prefix of its unconstrained
+ranking. No rejected probe can be a code accepted in another slot. With
+both conditions, reordering probes cannot displace any member of the
+prefix. In 961 of 1,161 publicly complete single attempts, the test
+applied and the transfer trace agreed with the prediction up to the cap.
+It explained 149 of the 235 independently verified single wins, 93 at the
+lower cap and 56 at the higher cap. We leave the other 86 unattributed.
+In all 811 pairs where both passed, single spent fewer units.
+
+\begin{table}[ht]
+\centering\small
+\caption{Two runs of event task 001 with Lex64 and cap 96. Projected
+cost assumes the run could reach its first complete sweep. The last
+column records the actual charge and final grade under transfer.}
+\label{tab:case}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcrrrl@{}}
+\toprule
+Seed & $(t_1,t_2,t_3,t_4)$ & Single & Projected $C_4$ & Projected $C_2$ & Transfer\\
+\midrule
+89 & $(1,5,2,6)$ & 61 & 113 & 93 & 93, pass\\
+53 & $(1,11,1,2)$ & 65 & 203 & 145 & 82, fail\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+At seed 89, ten imports saved twenty units. The sixth sweep supplied
+the last missing function. At seed 53, the second function needed eleven
+probes. Transfer stopped after six failed sweeps. Single kept the other
+work in place and completed both jobs. These are the first paired wins
+of transfer over rebuild and single over transfer in archive order.

@@ -4,7 +4,7 @@ FreeRun gives a model one budget for a task. It can stay in a single attempt,
 fork a checkpoint, hand work to another model, or import a verified result
 from a failed branch. Each choice leaves a receipt in a local SQLite journal.
 
-[Run the recovery](#run-the-recovery) · [Study results](#does-reuse-beat-another-attempt) · [Python API](docs/engine.md) · [Run data](results/README.md)
+[Paper](paper/paper.pdf) · [LaTeX source](paper/source.tar.gz) · [Run the recovery](#run-the-recovery) · [Study results](#does-reuse-beat-another-attempt) · [Python API](docs/engine.md) · [Run data](results/README.md)
 
 In a recorded [Freehand run](results/freehand/tolerant.json), the model sorted
 seven IDs and then dropped every ID that occurred twice. The sort was useful.
@@ -142,7 +142,8 @@ This is a controlled synthesis benchmark with two trained classifiers and
 a restricted Qwen3-0.6B readout. Both classifiers together accounted for 93
 of the 94 gains over rebuilding. The [full results](docs/study.md) cover all
 nine policies and the limits of this comparison. The direct language-model
-file task above is separate.
+file task above is separate. A second, [model-controlled trial in FreeRun](docs/reproduction.md#direct-model-decisions-in-freerun)
+exhausted its budget with no accepted action.
 
 ### Inspect a real pair
 

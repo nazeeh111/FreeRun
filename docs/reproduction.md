@@ -254,3 +254,38 @@ build, generate and pin a separate table in a scratch copy first.
 ```sh
 python -m analysis.check_positions work/decoder "$MODEL" work/positions.jsonl
 ```
+
+## Direct model decisions in FreeRun
+
+A separate, unscored demonstration gave the same local Qwen3 model the seven
+IDs, the sort and distinct tools, a peer role and a 12-unit limit. It could
+answer immediately. The fifth model call was interrupted after its decision
+debit. Reopening the same journal left seven units. All eleven completed
+responses used the full 64-token allowance and failed to produce an accepted
+action. Ten had identical response digests. The model returned no answer.
+
+```sh
+python -m analysis.direct
+freerun inspect examples/model.frlog
+```
+
+The checker reconstructs the views before each call, checks prompt digests,
+reconciles the interrupted reservation and compares any selected answer with
+the sorted set of input IDs. The [receipt](../results/direct-engine.json)
+records response hashes and usage. It omits raw generation text. The
+[portable journal](../examples/model.frlog) contains the public task and
+owner-selected grants. Neither file enters the paired analysis.
+
+To run fresh inference with the previously described decoder and GGUF, use
+a new directory. This example is CPU intensive. The original run took over
+six hours including the interruption. No external service is required.
+
+```sh
+python examples/local_qwen.py work/decoder "$MODEL" work/direct
+```
+
+The same adapter handles the optional peer role. After a process interruption,
+verify the journal, preserve the complete call receipts and use
+`--resume-head` with the independently saved head if the job remains open.
+The interrupted call stays charged. A fresh run may differ in token usage
+and output and will have a different head.

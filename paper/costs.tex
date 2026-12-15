@@ -1,0 +1,20 @@
+\begin{table}[ht]
+\centering\footnotesize
+\caption{Completed job records, including failed branches and discarded attempts. Reject counts rejected builds. Failed counts units on failed branches including their creation. Checks cover admission, import and export.}
+\label{tab:costs}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Policy & Turns & Builds & Reject & Imports & Checks & Failed & Units \\
+\midrule
+Single & 23,080 & 20,920 & 15,481 & 0 & 26,359 & 0 & 91,279 \\
+Freehand & 23,080 & 20,920 & 15,481 & 0 & 26,359 & 0 & 91,279 \\
+Repeated & 23,587 & 19,267 & 11,523 & 0 & 27,011 & 0 & 89,132 \\
+Retry & 43,397 & 18,414 & 9,919 & 0 & 21,714 & 80,294 & 101,939 \\
+Adaptive & 22,176 & 20,016 & 14,784 & 0 & 25,248 & 0 & 87,456 \\
+Rebuild & 39,767 & 24,152 & 12,562 & 0 & 27,276 & 94,626 & 115,347 \\
+Prefix & 42,354 & 22,388 & 13,092 & 0 & 25,900 & 91,306 & 113,030 \\
+Transfer & 42,752 & 18,553 & 13,014 & 7,659 & 29,756 & 89,398 & 109,614 \\
+Choice & 22,172 & 20,012 & 14,768 & 0 & 25,256 & 0 & 87,452 \\
+\bottomrule
+\end{tabular*}
+\end{table}
