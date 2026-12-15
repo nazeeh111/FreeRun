@@ -1,11 +1,15 @@
+import io
 import json
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from html.parser import HTMLParser
 from pathlib import Path
 
-from freerun import Session, replay
+from freerun import Effect, Session, replay
+from freerun.cli import main
 from freerun.inspector import export, render
+from freerun.receipt import render as svg
 
 
 class Page(HTMLParser):
@@ -57,3 +61,26 @@ class InspectorTests(unittest.TestCase):
             self.assertEqual(parsed[-1]["sha"], result["head"])
             self.assertEqual(parsed[-1]["result"]["answer"], "résumé")
             self.assertEqual(int(parsed[-1]["at"]), result["events"][-1]["at"])
+
+    def test_last_unit_and_unknown_effect(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "actions.sqlite"
+            effect = Effect("task-2", {}, lambda *_: "unknown", lambda *_: "confirmed")
+            run = Session.create(
+                path, "__OUTCOME__", budget=1, effects={"post": effect}
+            )
+            run.step({"op": "effect", "name": "post"})
+            data = replay(path)
+            self.assertEqual(data["state"]["status"], "open")
+            self.assertEqual(run.view()["remaining"], 0)
+            for output in (render(data), svg(data)):
+                self.assertIn("Budget exhausted / outcome unknown", output)
+            self.assertIn('"instructions":"__OUTCOME__"', render(data))
+            out = io.StringIO()
+            with redirect_stdout(out):
+                main(["inspect", str(path)])
+            self.assertIn("budget exhausted / outcome unknown", out.getvalue())
+            self.assertEqual(run.reconcile("post")["status"], "confirmed")
+            html = render(replay(path))
+            self.assertIn("Budget exhausted", html)
+            self.assertNotIn("Budget exhausted / outcome unknown", html)

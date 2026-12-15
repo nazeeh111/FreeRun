@@ -96,6 +96,7 @@ A separate process can consume JSON views and send one action per line. This
 example uses two recorded actions.
 
 ```sh
+mkdir -p work
 freerun start work/one.sqlite examples/batch.json --single
 freerun drive work/one.sqlite < examples/one.jsonl
 freerun inspect work/one.sqlite

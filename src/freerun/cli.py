@@ -6,6 +6,7 @@ from pathlib import Path
 
 from .core import Session
 from .demo import demo, tools
+from .inspector import status_text
 from .ledger import Corrupt, Invalid
 from .portable import read_record, snapshot
 
@@ -117,7 +118,7 @@ def main(argv=None):
                 return 0
             s = data["state"]
             print(
-                f"{s['status']}   {s['spent']}/{s['policy']['budget']} units   {data['head']}"
+                f"{status_text(s)}   {s['spent']}/{s['policy']['budget']} units   {data['head']}"
             )
             print("step   branch             event          cost   detail")
             for e in data["events"]:

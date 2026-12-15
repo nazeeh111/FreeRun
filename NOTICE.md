@@ -12,8 +12,8 @@ Neither upstream source tree is bundled.
 The Qwen readout archive contains scores and measurements for the project's
 public grammar. No Qwen weights or inference libraries are included.
 Obtain [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B) separately under its
-own terms for fresh direct inference. The study used a particular quantized
-file identified by SHA-256 in the model manifest. Other formats or builds
+own terms for fresh direct inference. The study used [the quantized GGUF](https://ollama.com/library/qwen3:0.6b/blobs/7f4030143c1c)
+identified by SHA-256 in the model manifest. Other formats or builds
 may give different scores.
 
 The lexical model files are small parameter tables fit from the included

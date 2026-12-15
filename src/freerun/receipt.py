@@ -6,6 +6,8 @@ import os
 from collections import Counter
 from xml.sax.saxutils import escape
 
+from .inspector import status_text
+
 PAIRS = {
     "dispatch": {"verified", "rejected"},
     "validation": {"finish", "reuse", "rejected"},
@@ -153,10 +155,11 @@ def render(data):
     put(
         1008,
         84,
-        state["status"].capitalize(),
+        status_text(state).capitalize(),
         "label",
         "#006854" if state["status"] == "finished" else "#53655f",
         "end",
+        limit=44,
     )
     text.append('<rect x="32" y="103" width="976" height="8" fill="#e1e8e2"/>')
     for x, name in (

@@ -5,6 +5,18 @@ import os
 from importlib.resources import files
 
 
+def status_text(state):
+    """Present exhaustion and uncertainty without changing the replayed lifecycle."""
+    label = {"open": "open", "failed": "failed", "finished": "finished"}[
+        state["status"]
+    ]
+    if label == "open" and state["spent"] == state["policy"]["budget"]:
+        label = "budget exhausted"
+    if any(v["status"] == "unknown" for v in state["effects"].values()):
+        label += " / outcome unknown"
+    return label
+
+
 def render(data):
     # The payload is JSON text, never executable script or HTML markup. Store
     # nanosecond timestamps as strings to preserve their exact integer values.
@@ -14,7 +26,8 @@ def render(data):
         payload.replace("<", r"\u003c").replace("&", r"\u0026").replace(">", r"\u003e")
     )
     template = files("freerun").joinpath("inspector.html").read_text(encoding="utf8")
-    return template.replace("__JOURNAL__", payload)
+    status = status_text(data["state"]).capitalize()
+    return template.replace("__OUTCOME__", status).replace("__JOURNAL__", payload)
 
 
 def export(data, path):

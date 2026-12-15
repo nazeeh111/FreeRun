@@ -22,8 +22,11 @@ class Element {
   getBoundingClientRect(){return {top:0,bottom:20};}
 }
 function load(template,file) {
-  const source = readFileSync(template,'utf8');
-  const data = readFileSync(file,'utf8').match(/<script id="journal" type="application\/json">([^<]+)<\/script>/)[1];
+  const source = readFileSync(file,'utf8');
+  const data = source.match(/<script id="journal" type="application\/json">([^<]+)<\/script>/)[1];
+  const expected = readFileSync(template,'utf8')
+    .replace('__OUTCOME__','Finished').replace('__JOURNAL__',()=>data);
+  assert.equal(source,expected);
   const scripts = source.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
   const nodes = new Map([...source.matchAll(/<([a-z]+)[^>]* id="([^"]+)"/g)].map(x=>[x[2],new Element(x[1])]));
   const el = id=>nodes.get(id);
@@ -41,6 +44,7 @@ function load(template,file) {
 test('follow a receipt and navigate filtered events without contacting a provider',()=>{
   const {el,events,step}=load('src/freerun/inspector.html',process.argv[2]||'examples/inspection.html');
   assert.equal(el('list').children.length,events.length);
+  assert.match(el('summary').textContent,/Finished$/);
   assert.equal(el('title').textContent,'Artifact reused');
   assert.equal(el('left').textContent,30-events.slice(0,events.findIndex(e=>e.kind==='reuse')+1).reduce((a,e)=>a+e.cost,0));
   el('links').children[0].onclick();

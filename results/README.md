@@ -77,6 +77,13 @@ for the earlier stopped fit separately. [Freehand traces](freehand/),
 [readouts](qwen-readouts.jsonl), [position checks](position-checks.jsonl)
 and [calibration](calibration.json) document the model inputs and limitations.
 
+[reproduction.json](reproduction.json) keeps release verification costs
+outside the study. The 720-job development replay used 28,130 units, the
+486-job public replica used 20,093 and an earlier nine-job smoke check used
+362. Reopening the complete public campaign cost no additional model turns.
+The decoder setup check includes a failed backend load with unrecorded
+duration and a CPU probe. None of these results entered held-out selection.
+
 ## Check the published results
 
 Start at the repository root with Python 3.12 and [install the engine](../README.md#run-the-recovery). The selection and policy

@@ -62,6 +62,23 @@ task and the observations produced by the host. For a custom or untrusted
 model, run the grader in a separate account or environment. Never give the
 model credentials, direct Python execution, or filesystem access to the host.
 
+### Verify all public demonstration decisions
+
+To run all three scorers on those same three public tasks, use a new
+directory. These instructions use the `work/tasks.json` and `work/answers.json`
+files from the previous commands.
+
+```sh
+python -m bench.campaign work/tasks.json work/full-demo --replica
+python -m analysis.replica work/full-demo work/answers.json --check-demo
+```
+
+The check requires all 486 final selections and charges to match the
+[published demonstration receipt](../results/reproduction.json). It checks
+the task and answer digests as well. Repeating the campaign command verifies
+each saved row and reuses every completed job. One library per domain is a
+reproduction test. Keep these outcomes separate from the held-out estimates.
+
 ## Fit and select
 
 The development split is regenerated from `python -m bench.generate dev 10
@@ -79,7 +96,10 @@ Compare the regenerated selector with [the fitted table](../bench/data/selector.
 Timing and journal hashes change from run to run. Development receipts report
 all 720 corrected jobs. An earlier development run discovered an eager
 evaluation error in the mail reducer and stopped. The corrected development
-split was run in full before the freeze.
+split was run in full before the freeze. After analysis a fresh checkout
+using the frozen execution files reproduced all 720 selected programs,
+success bits, confidence bins and charges, and the identical selector table.
+The run timings were measured again.
 
 ## Held-out execution
 
@@ -168,8 +188,8 @@ comparison restores the two original clock readings after execution. It
 leaves the runtime's clock untouched. This checks the use of the recorded
 responses. Regenerating the responses themselves requires the model.
 
-To regenerate scores or run this file task, obtain the exact Qwen3-0.6B GGUF
-whose SHA-256 is
+To regenerate scores or run this file task, obtain the [Qwen3-0.6B Q4_K_M model layer](https://ollama.com/library/qwen3:0.6b/blobs/7f4030143c1c).
+The study used the GGUF whose SHA-256 is
 `7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa`.
 The runner verifies it before inference. Use the CPU libraries and headers
 from [llama.cpp at aa16847d](https://github.com/ggml-org/llama.cpp/tree/aa16847d7c49c1094d076dc8e1cdd2413b485a98).

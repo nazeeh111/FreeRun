@@ -37,6 +37,7 @@ The engine never starts a model service automatically. Model actions and
 fields in the task file cannot add roles.
 
 ```sh
+mkdir -p work
 freerun start work/roles.sqlite examples/batch.json --budget 16 --role analyst
 freerun drive work/roles.sqlite < examples/delegate.jsonl
 freerun replay work/roles.sqlite --branch counts
@@ -113,6 +114,13 @@ log and its pin can replace history. The journal is local plaintext. Use a
 private owner directory. Do not expose its filesystem or the privileged Python
 objects to a model. Replay only folds recorded events and never reruns effects.
 
+
+The inspector calls an open journal with zero free units **budget exhausted**.
+No further model decision may start. A prepaid request could still return, or
+the owner could perform a read-only reconciliation. A separate **outcome
+unknown** flag persists until all authorized effects have confirmed receipts.
+These labels leave the underlying lifecycle and all debits intact. A finished
+status records a stop action. Final correctness still requires a task check.
 
 ## Portable inspection
 
