@@ -95,6 +95,29 @@ def reconcile(root, public):
     }
 
 
+def pilots(root):
+    """Keep standalone engineering pilots separate from the development fit."""
+    summary = {}
+    for folder in ("pilot01", "audit-pilot1"):
+        evidence = []
+        for path in sorted((root / folder).glob("*/*/journal.sqlite")):
+            record = read_record(path)
+            state, events = record["state"], record["events"]
+            need(state["inputs"]["task"]["id"].startswith("dev-"), "unexpected pilot")
+            evidence.append(
+                {
+                    "policy": path.parent.parent.name,
+                    "attempt": int(path.parent.name),
+                    "units": state["spent"],
+                    "terminal": state["status"],
+                    "event_span_ns": events[-1]["at"] - events[0]["at"],
+                    "head": record["head"],
+                }
+            )
+        summary[folder] = evidence
+    return summary
+
+
 def inventory(root):
     public = BASE.parent / "results"
     intervals = {k: worker(root / (k + ".log")) for k in ("lex0", "lex1")}
@@ -123,6 +146,7 @@ def inventory(root):
         "heldout_wall_seconds": (b - a) / 1e9,
         "host": "Darwin arm64",
         "development": read(public / "development-costs.json"),
+        "separate_development_pilots": pilots(root),
         "qwen_table": read(BASE / "data" / "qwen-pin.json"),
         "freehand": summary,
         "diagnostics": read(public / "diagnostics.json"),

@@ -1,0 +1,130 @@
+{
+  "by_arm": {
+    "adaptive": 2160,
+    "branch": 2160,
+    "choice": 2160,
+    "freehand": 2160,
+    "native": 2160,
+    "prefix": 2160,
+    "repeated": 2160,
+    "retry": 2160,
+    "salvage": 2160
+  },
+  "contracts": {
+    "740c1422a76e060ee68264625f75767a9473c9ad9018444973e971606eb94a88": {
+      "arms": [
+        "native",
+        "freehand",
+        "repeated",
+        "retry",
+        "adaptive",
+        "branch",
+        "prefix",
+        "salvage",
+        "choice"
+      ],
+      "budgets": [
+        48,
+        96
+      ],
+      "code": {
+        "bench/__init__.py": "c170a6397c8726396336176092a87cddf5043166e17564311a070e14e501184a",
+        "bench/campaign.py": "5bb27c7cacf0e31867cfc8e5edfe882237546bcf5b26b38a2f378a2dade4343e",
+        "bench/domain.py": "3613b3b269373db6b28f687edee983be074799b1eec75a830f761d63e8b149d2",
+        "bench/freehand_run.py": "a0624de04019736c2d7ee725d399a2195a8910bc4a9af530e44cb068b83d5002",
+        "bench/greedy.cpp": "b5c3f940dc221ebd83a8a4aee4168400637336c7823729c5746eb2670613468c",
+        "bench/model.py": "f30a6107285e1fffbd2aae33e73756b71e17585e10dde1000980c530faab2d46",
+        "bench/runner.py": "089cf17ae147c42699d356d5116d8d236ce118106e28cb0cb129e38efa033ba2",
+        "bench/score_qwen.py": "66d116732e0e6a4ec46f5f517555482fc1528e11b05c40aacb80ce73e24c7c21",
+        "bench/upstream.py": "a74c7e1cdc43566bb8bd03fe6b5264bd371d11d0a8e560419ae177ad6e9f44a2",
+        "src/freerun/__init__.py": "1c56bd73a02d0a09507273e192c1149946849e23eb06b0bb6cdd293376a47299",
+        "src/freerun/core.py": "130f5150c8efb49ab830a4c8748b4a2e367e88e616bf390ab4294d53ec2c36d4",
+        "src/freerun/ledger.py": "ba0ce0e8bf9dd581d8587f2d815a53775fdeb2e53000df14c4957089c9e69ab1"
+      },
+      "freehand": "a5e3ebefb17393649549ff855551e4fd74bccadc",
+      "limit": null,
+      "python": "3.12.13",
+      "seeds": [
+        31,
+        53,
+        89
+      ],
+      "selector": {
+        "48/0": "native",
+        "48/1": "adaptive",
+        "48/2": "adaptive",
+        "48/3": "adaptive",
+        "96/0": "native",
+        "96/1": "adaptive",
+        "96/2": "adaptive",
+        "96/3": "adaptive"
+      },
+      "shards": 2,
+      "stage": "heldout",
+      "tasks": "f18bc72fa4dc1c6c04aeef9f5bbdb24e99feacab82925e542e36f4fceee89909",
+      "weights": {
+        "large": "4f771d56a3d5106122921a616e1b9cccbc8991de2ef1c123d9782e8fa5a32bf4",
+        "medium": "fa5ab66cf2e7b1a462bd85ce02e5140cba17ddef51a3d4517d98731c7d980ce4"
+      }
+    },
+    "c102ebab98a8950adce20fadc155aeebcfb3b5a55982b76769994f5dc369e7d3": {
+      "arms": [
+        "native",
+        "freehand",
+        "repeated",
+        "retry",
+        "adaptive",
+        "branch",
+        "prefix",
+        "salvage",
+        "choice"
+      ],
+      "budgets": [
+        48,
+        96
+      ],
+      "code": {
+        "bench/__init__.py": "c170a6397c8726396336176092a87cddf5043166e17564311a070e14e501184a",
+        "bench/campaign.py": "5bb27c7cacf0e31867cfc8e5edfe882237546bcf5b26b38a2f378a2dade4343e",
+        "bench/domain.py": "3613b3b269373db6b28f687edee983be074799b1eec75a830f761d63e8b149d2",
+        "bench/freehand_run.py": "a0624de04019736c2d7ee725d399a2195a8910bc4a9af530e44cb068b83d5002",
+        "bench/greedy.cpp": "b5c3f940dc221ebd83a8a4aee4168400637336c7823729c5746eb2670613468c",
+        "bench/model.py": "f30a6107285e1fffbd2aae33e73756b71e17585e10dde1000980c530faab2d46",
+        "bench/runner.py": "089cf17ae147c42699d356d5116d8d236ce118106e28cb0cb129e38efa033ba2",
+        "bench/score_qwen.py": "66d116732e0e6a4ec46f5f517555482fc1528e11b05c40aacb80ce73e24c7c21",
+        "bench/upstream.py": "a74c7e1cdc43566bb8bd03fe6b5264bd371d11d0a8e560419ae177ad6e9f44a2",
+        "src/freerun/__init__.py": "1c56bd73a02d0a09507273e192c1149946849e23eb06b0bb6cdd293376a47299",
+        "src/freerun/core.py": "130f5150c8efb49ab830a4c8748b4a2e367e88e616bf390ab4294d53ec2c36d4",
+        "src/freerun/ledger.py": "ba0ce0e8bf9dd581d8587f2d815a53775fdeb2e53000df14c4957089c9e69ab1"
+      },
+      "freehand": "a5e3ebefb17393649549ff855551e4fd74bccadc",
+      "limit": null,
+      "python": "3.12.13",
+      "seeds": [
+        31,
+        53,
+        89
+      ],
+      "selector": {
+        "48/0": "native",
+        "48/1": "adaptive",
+        "48/2": "adaptive",
+        "48/3": "adaptive",
+        "96/0": "native",
+        "96/1": "adaptive",
+        "96/2": "adaptive",
+        "96/3": "adaptive"
+      },
+      "shards": 1,
+      "stage": "heldout",
+      "tasks": "f18bc72fa4dc1c6c04aeef9f5bbdb24e99feacab82925e542e36f4fceee89909",
+      "weights": {
+        "qwen": "8f0f384d3f686dbddf27d911aee33c957803c5d83ae6b2d555bdd9d5e4519517"
+      }
+    }
+  },
+  "freeze": "3b2e3e3935aee94474b28292f0ed73cc5936e8a8126d00d3bebc25456b997f19",
+  "jobs": 19440,
+  "qwen_pin": "3f44f3bca692b65fcbef94859daf0f5343dcd246b10296f08ac29dff7dbce960",
+  "sha256": "c38fe3a195016ec353b5fb470fd5d5b51fd2c0b32decce9288f9c90870893a38"
+}
