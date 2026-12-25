@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata from this file."
+title: "FreeRun"
+type: software
+authors:
+  - family-names: "Abdul-Hadi"
+    given-names: "Nazeeh"
+    orcid: "https://orcid.org/0009-0002-8713-2577"
+repository-code: "https://github.com/nazeeh111/FreeRun"
+version: "0.1.0"
+license: MIT
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25341597"
+    description: "Zenodo version DOI: When is failed work worth keeping? Verified reuse under an execution budget"
+  - type: doi
+    value: "10.5281/zenodo.25341596"
+    description: "Zenodo concept DOI: When is failed work worth keeping? Verified reuse under an execution budget"
